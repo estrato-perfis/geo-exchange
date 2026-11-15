@@ -1,0 +1,39 @@
+{
+  "title": "geo-exchange: formato comum (.geo.json) para furos, poços, níveis d'água e geofísica",
+  "upload_type": "software",
+  "description": "<p>JSON Schema (draft 2020-12), exemplos fictícios e validador em JavaScript do <em>geo-exchange</em>, o arquivo comum (<code>.geo.json</code>, um GeoJSON válido) para trocar furos, poços, construção, litologia, níveis d'água, mapa potenciométrico e geofísica (SEV e caminhamento) entre sistemas de geotecnia, hidrogeologia e geofísica. Unidades SI, profundidade positiva para baixo e identidade de cada registro pelo produto e pelo id de origem. Os exemplos são totalmente fictícios. Schema e exemplos em CC0 1.0; código em MIT.</p>",
+  "creators": [
+    {
+      "name": "Estrato Perfis"
+    }
+  ],
+  "license": "mit",
+  "notes": "O schema (schema/) e os exemplos (exemplos/) estão em CC0 1.0; o código (src/, bin/, scripts/, test/) está em MIT.",
+  "keywords": [
+    "geojson",
+    "json-schema",
+    "geotecnia",
+    "hidrogeologia",
+    "sondagem",
+    "poço de monitoramento",
+    "eletrorresistividade",
+    "SEV",
+    "SIRGAS 2000",
+    "troca de dados"
+  ],
+  "language": "por",
+  "access_right": "open",
+  "version": "1.0.0",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/estrato-perfis/geo-exchange",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://estratoperfis.com.br",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

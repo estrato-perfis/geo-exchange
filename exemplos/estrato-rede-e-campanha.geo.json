@@ -1,0 +1,489 @@
+{
+  "type": "FeatureCollection",
+  "geo_exchange": {
+    "schema": "https://estrato-perfis.github.io/geo-exchange/schema/1.0.json",
+    "version": "1.0.0",
+    "source": {
+      "app": "estrato-perfis",
+      "app_version": "2026-11-14",
+      "exported_at": "2026-11-14T10:30:00-03:00",
+      "project": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "Projeto demonstrativo",
+        "client": "Cliente exemplo"
+      }
+    },
+    "vertical_reference": "local"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "estrato-perfis:00000000-0000-4000-8000-0000000000a1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5499613,
+          -27.6000007
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a1"
+        },
+        "code": "PM-01",
+        "kind": "monitoring_well",
+        "native_xy": {
+          "x": 741820,
+          "y": 6944710,
+          "epsg": 31982
+        },
+        "z_ground_m": 6,
+        "z_arbitrary": false,
+        "date": "2026-09-25",
+        "total_depth_m": 4,
+        "construction": {
+          "bore_diameter_mm": 150,
+          "casing_diameter_mm": 50,
+          "screen": {
+            "top_m": 1.5,
+            "bottom_m": 4
+          },
+          "filter_pack": {
+            "top_m": 1.2,
+            "bottom_m": 4
+          },
+          "bentonite": {
+            "top_m": 0.9,
+            "bottom_m": 1.2
+          },
+          "surface_seal_bottom_m": 0.2,
+          "drilling_method": "Trado manual"
+        },
+        "lithology": [
+          {
+            "top_m": 0,
+            "bottom_m": 1.2,
+            "material": "Aterro",
+            "description": "Aterro argiloso marrom, com fragmentos de tijolo.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 1.2,
+            "bottom_m": 2.6,
+            "material": "Areia argilosa",
+            "description": "Areia fina argilosa, cinza, úmida.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 2.6,
+            "bottom_m": 4,
+            "material": "Areia",
+            "description": "Areia fina a média, esbranquiçada, bem selecionada, saturada.",
+            "basis": "observed"
+          }
+        ],
+        "drilling_water_level": {
+          "depth_m": 2.1,
+          "kind": "final"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "estrato-perfis:00000000-0000-4000-8000-0000000000a2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5492627,
+          -27.5995372
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a2"
+        },
+        "code": "PM-02",
+        "kind": "monitoring_well",
+        "native_xy": {
+          "x": 741890,
+          "y": 6944760,
+          "epsg": 31982
+        },
+        "z_ground_m": 6.8,
+        "z_arbitrary": false,
+        "date": "2026-09-25",
+        "total_depth_m": 4.5,
+        "construction": {
+          "bore_diameter_mm": 150,
+          "casing_diameter_mm": 50,
+          "screen": {
+            "top_m": 1.8,
+            "bottom_m": 4.5
+          },
+          "filter_pack": {
+            "top_m": 1.5,
+            "bottom_m": 4.5
+          },
+          "bentonite": {
+            "top_m": 1.2,
+            "bottom_m": 1.5
+          },
+          "surface_seal_bottom_m": 0.2,
+          "drilling_method": "Trado manual"
+        },
+        "lithology": [
+          {
+            "top_m": 0,
+            "bottom_m": 1.5,
+            "material": "Aterro",
+            "description": "Aterro argiloso.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 1.5,
+            "bottom_m": 4.5,
+            "material": "Areia",
+            "description": "Areia fina, cinza clara, saturada a partir de 2,6 m.",
+            "basis": "observed"
+          }
+        ],
+        "drilling_water_level": {
+          "depth_m": 2.6,
+          "kind": "final"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "estrato-perfis:00000000-0000-4000-8000-0000000000a3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5496436,
+          -27.6006267
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a3"
+        },
+        "code": "PM-03",
+        "kind": "monitoring_well",
+        "native_xy": {
+          "x": 741850,
+          "y": 6944640,
+          "epsg": 31982
+        },
+        "z_ground_m": 5.4,
+        "z_arbitrary": false,
+        "date": "2026-09-26",
+        "total_depth_m": 3.8,
+        "construction": {
+          "bore_diameter_mm": 150,
+          "casing_diameter_mm": 50,
+          "screen": {
+            "top_m": 1.4,
+            "bottom_m": 3.8
+          },
+          "filter_pack": {
+            "top_m": 1.1,
+            "bottom_m": 3.8
+          },
+          "bentonite": {
+            "top_m": 0.8,
+            "bottom_m": 1.1
+          },
+          "surface_seal_bottom_m": 0.2,
+          "drilling_method": "Trado manual"
+        },
+        "lithology": [
+          {
+            "top_m": 0,
+            "bottom_m": 0.8,
+            "material": "Aterro",
+            "description": "Aterro arenoso.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 0.8,
+            "bottom_m": 3.8,
+            "material": "Areia argilosa",
+            "description": "Areia argilosa, cinza, úmida a saturada.",
+            "basis": "observed"
+          }
+        ],
+        "drilling_water_level": {
+          "depth_m": 2,
+          "kind": "final"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "estrato-perfis:00000000-0000-4000-8000-0000000000a4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.548793,
+          -27.6001606
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a4"
+        },
+        "code": "PM-04",
+        "kind": "monitoring_well",
+        "native_xy": {
+          "x": 741935,
+          "y": 6944690,
+          "epsg": 31982
+        },
+        "z_ground_m": 6.1,
+        "z_arbitrary": false,
+        "date": "2026-09-26",
+        "total_depth_m": 2.5,
+        "construction": {
+          "bore_diameter_mm": 150,
+          "casing_diameter_mm": 50,
+          "screen": {
+            "top_m": 1,
+            "bottom_m": 2.5
+          },
+          "filter_pack": {
+            "top_m": 0.7,
+            "bottom_m": 2.5
+          },
+          "bentonite": {
+            "top_m": 0.4,
+            "bottom_m": 0.7
+          },
+          "surface_seal_bottom_m": 0.2,
+          "drilling_method": "Trado manual"
+        },
+        "lithology": [
+          {
+            "top_m": 0,
+            "bottom_m": 2.5,
+            "material": "Aterro",
+            "description": "Aterro argiloso compacto.",
+            "basis": "observed"
+          }
+        ],
+        "drilling_water_level": null
+      }
+    }
+  ],
+  "water_levels": [
+    {
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "campaign": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000d1"
+        },
+        "name": "Campanha 1 (outubro de 2026)"
+      },
+      "measured_at": "2026-10-08T09:10:00-03:00",
+      "reference": "top_of_casing",
+      "z_reference_m": 6.45,
+      "depth_to_water_m": 2.25,
+      "head_m": 4.2,
+      "lnapl_thickness_m": null,
+      "head_corrected_m": null,
+      "lnapl_density": null,
+      "z_origin": "leveling",
+      "sigma_z_m": 0.01,
+      "reading_kind": "stabilized",
+      "status": "measured",
+      "excluded_reason": null
+    },
+    {
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000a2"
+      },
+      "campaign": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000d1"
+        },
+        "name": "Campanha 1 (outubro de 2026)"
+      },
+      "measured_at": "2026-10-08T09:25:00-03:00",
+      "reference": "top_of_casing",
+      "z_reference_m": 7.25,
+      "depth_to_water_m": 2.6,
+      "head_m": 4.65,
+      "lnapl_thickness_m": null,
+      "head_corrected_m": null,
+      "lnapl_density": null,
+      "z_origin": "leveling",
+      "sigma_z_m": 0.01,
+      "reading_kind": "stabilized",
+      "status": "measured",
+      "excluded_reason": null
+    },
+    {
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000a3"
+      },
+      "campaign": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000d1"
+        },
+        "name": "Campanha 1 (outubro de 2026)"
+      },
+      "measured_at": "2026-10-08T09:40:00-03:00",
+      "reference": "top_of_casing",
+      "z_reference_m": 5.85,
+      "depth_to_water_m": 2,
+      "head_m": 3.85,
+      "lnapl_thickness_m": null,
+      "head_corrected_m": null,
+      "lnapl_density": null,
+      "z_origin": "leveling",
+      "sigma_z_m": 0.01,
+      "reading_kind": "stabilized",
+      "status": "measured",
+      "excluded_reason": null
+    },
+    {
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000a4"
+      },
+      "campaign": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000d1"
+        },
+        "name": "Campanha 1 (outubro de 2026)"
+      },
+      "measured_at": "2026-10-08T09:55:00-03:00",
+      "reference": "top_of_casing",
+      "z_reference_m": 6.55,
+      "depth_to_water_m": null,
+      "head_m": null,
+      "lnapl_thickness_m": null,
+      "head_corrected_m": null,
+      "lnapl_density": null,
+      "z_origin": "leveling",
+      "sigma_z_m": 0.01,
+      "reading_kind": "stabilized",
+      "status": "dry",
+      "excluded_reason": "Poço seco na campanha: sem carga para interpolar."
+    }
+  ],
+  "potentiometric_surfaces": [
+    {
+      "campaign": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000d1"
+        },
+        "name": "Campanha 1 (outubro de 2026)"
+      },
+      "method": "tin_linear",
+      "contour_interval_m": 0.25,
+      "contours": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  -48.5495722,
+                  -27.6004225
+                ],
+                [
+                  -48.5497798,
+                  -27.6003585
+                ]
+              ]
+            },
+            "properties": {
+              "head_m": 4,
+              "weak": false
+            }
+          },
+          {
+            "type": "Feature",
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  -48.5498837,
+                  -27.5999492
+                ],
+                [
+                  -48.5494531,
+                  -27.600082
+                ]
+              ]
+            },
+            "properties": {
+              "head_m": 4.25,
+              "weak": false
+            }
+          },
+          {
+            "type": "Feature",
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  -48.5494956,
+                  -27.5996917
+                ],
+                [
+                  -48.5493341,
+                  -27.5997415
+                ]
+              ]
+            },
+            "properties": {
+              "head_m": 4.5,
+              "weak": false
+            }
+          }
+        ]
+      },
+      "flow": {
+        "azimuth_deg": 200.2,
+        "gradient": 0.00633
+      },
+      "wells_used": [
+        {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a1"
+        },
+        {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a2"
+        },
+        {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a3"
+        }
+      ],
+      "wells_excluded": [
+        {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a4"
+        }
+      ]
+    }
+  ]
+}

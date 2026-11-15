@@ -1,0 +1,39 @@
+{
+  "name": "geo-exchange",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Schema, exemplos fictícios e validador do geo-exchange (.geo.json), o arquivo comum do Estrato Perfis, do Rhoa Geo e do Phreatica para trocar furos, poços, níveis d'água, mapa potenciométrico e geofísica.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./schema/1.0.json": "./schema/1.0.json"
+  },
+  "bin": {
+    "geo-exchange-validar": "./bin/validar.mjs"
+  },
+  "files": ["src", "bin", "schema", "exemplos", "README.md", "LICENSE", "LICENSE-CC0"],
+  "scripts": {
+    "test": "node --test",
+    "validar": "node bin/validar.mjs",
+    "gerar": "node scripts/gerar-exemplos.mjs",
+    "sincronizar": "node scripts/sincronizar-geotecnia.mjs"
+  },
+  "keywords": ["geojson", "json-schema", "geotecnia", "hidrogeologia", "sondagem", "poço de monitoramento", "eletrorresistividade", "SEV", "SIRGAS 2000"],
+  "author": "Estrato Perfis",
+  "license": "MIT AND CC0-1.0",
+  "homepage": "https://estratoperfis.com.br",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/estrato-perfis/geo-exchange.git"
+  },
+  "bugs": {
+    "url": "https://github.com/estrato-perfis/geo-exchange/issues"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

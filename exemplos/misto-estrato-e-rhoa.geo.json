@@ -1,0 +1,197 @@
+{
+  "type": "FeatureCollection",
+  "geo_exchange": {
+    "schema": "https://estrato-perfis.github.io/geo-exchange/schema/1.0.json",
+    "version": "1.0.0",
+    "source": {
+      "app": "estrato-perfis",
+      "app_version": "2026-11-14",
+      "exported_at": "2026-11-14T14:00:00-03:00",
+      "project": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "Projeto demonstrativo",
+        "client": "Cliente exemplo"
+      }
+    },
+    "vertical_reference": "local"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "estrato-perfis:00000000-0000-4000-8000-0000000000a5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5505868,
+          -27.5991997
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a5"
+        },
+        "code": "PM-05",
+        "kind": "monitoring_well",
+        "native_xy": {
+          "x": 741760,
+          "y": 6944800,
+          "epsg": 31982
+        },
+        "z_ground_m": 6.3,
+        "z_arbitrary": false,
+        "date": "2026-10-01",
+        "total_depth_m": 4.2,
+        "construction": {
+          "bore_diameter_mm": 150,
+          "casing_diameter_mm": 50,
+          "screen": {
+            "top_m": 1.6,
+            "bottom_m": 4.2
+          },
+          "filter_pack": {
+            "top_m": 1.3,
+            "bottom_m": 4.2
+          },
+          "bentonite": {
+            "top_m": 1,
+            "bottom_m": 1.3
+          },
+          "surface_seal_bottom_m": 0.2,
+          "drilling_method": "Trado manual"
+        },
+        "lithology": [
+          {
+            "top_m": 0,
+            "bottom_m": 1.2,
+            "material": "Aterro",
+            "description": "Aterro argiloso marrom, com fragmentos de tijolo.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 1.2,
+            "bottom_m": 2.6,
+            "material": "Areia argilosa",
+            "description": "Areia fina argilosa, cinza, úmida.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 2.6,
+            "bottom_m": 4.2,
+            "material": "Areia",
+            "description": "Areia fina a média, esbranquiçada, bem selecionada, saturada.",
+            "basis": "observed"
+          }
+        ],
+        "drilling_water_level": {
+          "depth_m": 2.3,
+          "kind": "final"
+        },
+        "campo_de_versao_futura": {
+          "exemplo": "um leitor 1.0 ignora este campo"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "rhoa-geo:sev-00000000-0000-4000-8000-0000000000b1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5495,
+          -27.5995
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "rhoa-geo",
+          "id": "sev-00000000-0000-4000-8000-0000000000b1"
+        },
+        "code": "SEV-01",
+        "kind": "sev",
+        "native_xy": null,
+        "z_ground_m": 6.5,
+        "z_arbitrary": false,
+        "date": "2026-10-02",
+        "array_type": "Schlumberger",
+        "azimuth_deg": 45,
+        "equipment": "Resistivímetro fictício R-100",
+        "links": {
+          "rhoa": "https://rhoageo.com"
+        }
+      }
+    }
+  ],
+  "water_levels": [
+    {
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000a5"
+      },
+      "campaign": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000d2"
+        },
+        "name": "Campanha 2 (novembro de 2026)"
+      },
+      "measured_at": "2026-11-10T10:15:00-03:00",
+      "reference": "top_of_casing",
+      "z_reference_m": 6.75,
+      "depth_to_water_m": 2.42,
+      "head_m": 4.33,
+      "lnapl_thickness_m": 0.12,
+      "head_corrected_m": 4.426,
+      "lnapl_density": 0.8,
+      "z_origin": "gnss_rtk",
+      "sigma_z_m": 0.03,
+      "reading_kind": "stabilized",
+      "status": "free_product",
+      "excluded_reason": null
+    }
+  ],
+  "potentiometric_surfaces": [],
+  "geophysics": [
+    {
+      "kind": "sev_1d",
+      "point": {
+        "app": "rhoa-geo",
+        "id": "sev-00000000-0000-4000-8000-0000000000b1"
+      },
+      "rms_pct": 3.2,
+      "engine": "local",
+      "layers": [
+        {
+          "top_m": 0,
+          "bottom_m": 1.8,
+          "rho_ohm_m": 420,
+          "lithology": "Areia seca superficial",
+          "basis": "interpreted_geophysics"
+        },
+        {
+          "top_m": 1.8,
+          "bottom_m": 12,
+          "rho_ohm_m": 85,
+          "lithology": "Areia argilosa saturada (aquífero poroso)",
+          "basis": "interpreted_geophysics"
+        },
+        {
+          "top_m": 12,
+          "bottom_m": null,
+          "rho_ohm_m": 1200,
+          "lithology": "Embasamento cristalino alterado",
+          "basis": "interpreted_geophysics"
+        }
+      ],
+      "curve_type": "H",
+      "dar_zarrouk": {
+        "longitudinal_conductance_s": 0.1243,
+        "transverse_resistance_ohm_m2": 1623
+      },
+      "water_table_estimated_m": 1.8,
+      "max_investigation_depth_m": 25
+    }
+  ],
+  "samples": [],
+  "results": []
+}

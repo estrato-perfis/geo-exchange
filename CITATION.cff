@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "Se você usar este formato ou o validador, cite-os com os metadados abaixo."
+title: "geo-exchange: formato comum (.geo.json) para furos, poços, níveis d'água e geofísica"
+type: software
+authors:
+  - name: "Estrato Perfis"
+version: "1.0.0"
+license:
+  - CC0-1.0
+  - MIT
+repository-code: "https://github.com/estrato-perfis/geo-exchange"
+url: "https://estratoperfis.com.br"
+abstract: >-
+  JSON Schema (draft 2020-12), exemplos fictícios e validador em JavaScript do geo-exchange,
+  o arquivo comum (.geo.json, um GeoJSON válido) para trocar furos, poços, construção,
+  litologia, níveis d'água, mapa potenciométrico e geofísica (SEV e caminhamento) entre
+  sistemas de geotecnia, hidrogeologia e geofísica. Unidades SI, profundidade positiva para
+  baixo, identidade de cada registro por produto e id de origem. Schema e exemplos em CC0 1.0;
+  código em MIT.
+keywords:
+  - geojson
+  - json-schema
+  - geotecnia
+  - hidrogeologia
+  - sondagem
+  - poço de monitoramento
+  - eletrorresistividade
+  - SEV
+  - SIRGAS 2000
+  - troca de dados

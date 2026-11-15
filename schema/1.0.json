@@ -1,0 +1,525 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://estrato-perfis.github.io/geo-exchange/schema/1.0.json",
+  "title": "geo-exchange 1.0",
+  "description": "Arquivo comum (.geo.json) para trocar furos, poços, níveis d'água, mapa potenciométrico e geofísica entre o Estrato Perfis, o Rhoa Geo e o Phreatica. É um FeatureCollection GeoJSON (RFC 7946) com blocos extras na raiz. Unidades SI; profundidade em metros, positiva para baixo a partir do terreno. Campos desconhecidos são aceitos e devem ser ignorados pelo leitor (P7). Schema em CC0 1.0.",
+  "type": "object",
+  "required": ["type", "geo_exchange", "features"],
+  "allOf": [{ "$ref": "#/$defs/semDadoPessoal" }],
+  "properties": {
+    "type": { "const": "FeatureCollection" },
+    "bbox": { "$ref": "#/$defs/bbox" },
+    "geo_exchange": { "$ref": "#/$defs/cabecalho" },
+    "features": {
+      "description": "Pontos (furos, poços, SEV, pontos de amostra) e linhas (caminhamento). Limite de 500 (P9).",
+      "type": "array",
+      "maxItems": 500,
+      "items": { "$ref": "#/$defs/feature" }
+    },
+    "water_levels": {
+      "description": "Leituras de N.A. por campanha. Quem grava: Estrato e Phreatica. Limite de 20 000 leituras (P9).",
+      "type": "array",
+      "maxItems": 20000,
+      "items": { "$ref": "#/$defs/leituraNa" }
+    },
+    "potentiometric_surfaces": {
+      "description": "Mapa potenciométrico de uma campanha. Quem grava: Estrato.",
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/superficiePotenciometrica" }
+    },
+    "geophysics": {
+      "description": "Interpretação da SEV (sev_1d) e modelo do caminhamento (ert_2d). Quem grava: Rhoa.",
+      "type": "array",
+      "maxItems": 500,
+      "items": { "$ref": "#/$defs/geofisica" }
+    },
+    "samples": {
+      "description": "Reservado na v1: o conteúdo será definido quando a plataforma do Phreatica existir. Quem grava: Phreatica (depois).",
+      "type": "array",
+      "maxItems": 20000
+    },
+    "results": {
+      "description": "Reservado na v1: resultados de laboratório. Quem grava: Phreatica (depois).",
+      "type": "array",
+      "maxItems": 20000
+    }
+  },
+  "$defs": {
+    "semDadoPessoal": {
+      "description": "P8: sem fotos, logo, nome de técnico nem registro profissional no arquivo.",
+      "propertyNames": {
+        "not": {
+          "enum": [
+            "photo", "photos", "foto", "fotos", "image", "images", "imagem", "imagens",
+            "logo", "logotipo", "signature", "assinatura",
+            "technician", "technician_name", "tecnico", "responsavel_tecnico", "responsible",
+            "crea", "cft", "art", "professional_registration", "registro_profissional"
+          ]
+        }
+      }
+    },
+    "codigo": {
+      "description": "Código de máquina: minúsculas, números e sublinhado.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 40
+    },
+    "textoCurto": { "type": "string", "maxLength": 200 },
+    "textoLongo": { "type": "string", "maxLength": 2000 },
+    "data": {
+      "description": "Data AAAA-MM-DD.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "dataHora": {
+      "description": "Data e hora ISO 8601 com fuso (P3), por exemplo 2026-11-14T10:22:00-03:00.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\\.[0-9]{1,6})?)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$"
+    },
+    "app": {
+      "description": "Produto do ecossistema.",
+      "enum": ["estrato-perfis", "rhoa-geo", "phreatica"]
+    },
+    "idOrigem": {
+      "description": "Id do registro no produto de origem (UUID no Estrato; prefixo-uuid no Rhoa).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+      "maxLength": 100
+    },
+    "origem": {
+      "description": "Chave da importação (P4): o par app + id identifica o registro. Importar de novo atualiza a cópia em vez de duplicar.",
+      "type": "object",
+      "required": ["app", "id"],
+      "properties": {
+        "app": { "$ref": "#/$defs/app" },
+        "id": { "$ref": "#/$defs/idOrigem" }
+      }
+    },
+    "profundidade": {
+      "description": "Metros, positiva para baixo a partir do terreno.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3000
+    },
+    "profundidadeOuNulo": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 3000
+    },
+    "cota": {
+      "description": "Cota em metros.",
+      "type": ["number", "null"],
+      "minimum": -500,
+      "maximum": 9000
+    },
+    "azimute": {
+      "description": "Graus a partir do norte, sentido horário, de 0 (inclusive) a 360 (exclusive).",
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 360
+    },
+    "intervalo": {
+      "description": "Trecho de profundidade, do topo à base.",
+      "type": "object",
+      "required": ["top_m", "bottom_m"],
+      "properties": {
+        "top_m": { "$ref": "#/$defs/profundidade" },
+        "bottom_m": { "$ref": "#/$defs/profundidade" }
+      }
+    },
+    "intervaloOuNulo": {
+      "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/intervalo" }]
+    },
+    "linkOficial": {
+      "description": "P9: links só para os três domínios oficiais do ecossistema.",
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^https://([a-z0-9-]+\\.)*(estratoperfis\\.com\\.br|rhoageo\\.com|phreatica\\.com)(/[^\\s]*)?$"
+    },
+    "posicao": {
+      "description": "Longitude e latitude WGS 84 (P2), com altitude opcional.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "prefixItems": [
+        { "type": "number", "minimum": -180, "maximum": 180 },
+        { "type": "number", "minimum": -90, "maximum": 90 }
+      ],
+      "items": { "type": "number" }
+    },
+    "bbox": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 6,
+      "items": { "type": "number" }
+    },
+    "ponto": {
+      "type": "object",
+      "required": ["type", "coordinates"],
+      "properties": {
+        "type": { "const": "Point" },
+        "coordinates": { "$ref": "#/$defs/posicao" }
+      }
+    },
+    "linha": {
+      "type": "object",
+      "required": ["type", "coordinates"],
+      "properties": {
+        "type": { "const": "LineString" },
+        "coordinates": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 10000,
+          "items": { "$ref": "#/$defs/posicao" }
+        }
+      }
+    },
+    "cabecalho": {
+      "type": "object",
+      "required": ["version", "source"],
+      "allOf": [{ "$ref": "#/$defs/semDadoPessoal" }],
+      "properties": {
+        "schema": {
+          "description": "Endereço público do schema da versão gravada.",
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^https://[^\\s]+/schema/1\\.[0-9]+\\.json$"
+        },
+        "version": {
+          "description": "Versão semver do formato. Um leitor 1.x aceita toda a série 1.x (P7).",
+          "type": "string",
+          "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "source": {
+          "type": "object",
+          "required": ["app", "exported_at"],
+          "allOf": [{ "$ref": "#/$defs/semDadoPessoal" }],
+          "properties": {
+            "app": { "$ref": "#/$defs/app" },
+            "app_version": { "type": "string", "maxLength": 50 },
+            "exported_at": { "$ref": "#/$defs/dataHora" },
+            "project": {
+              "type": ["object", "null"],
+              "allOf": [{ "$ref": "#/$defs/semDadoPessoal" }],
+              "properties": {
+                "id": { "$ref": "#/$defs/idOrigem" },
+                "name": { "$ref": "#/$defs/textoCurto" },
+                "client": { "$ref": "#/$defs/textoCurto" }
+              }
+            }
+          }
+        },
+        "vertical_reference": {
+          "description": "Referência das cotas. Sem o campo, vale local.",
+          "enum": ["local", "imbituba", "arbitraria"]
+        }
+      }
+    },
+    "feature": {
+      "type": "object",
+      "required": ["type", "geometry", "properties"],
+      "properties": {
+        "type": { "const": "Feature" },
+        "id": { "type": ["string", "number"], "maxLength": 200 },
+        "bbox": { "$ref": "#/$defs/bbox" },
+        "geometry": {
+          "description": "Point em todos os tipos, menos na linha de caminhamento (ert_line), que é LineString.",
+          "type": "object",
+          "required": ["type", "coordinates"]
+        },
+        "properties": { "$ref": "#/$defs/propriedades" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "properties": { "properties": { "kind": { "const": "ert_line" } }, "required": ["kind"] } },
+            "required": ["properties"]
+          },
+          "then": { "properties": { "geometry": { "$ref": "#/$defs/linha" } } },
+          "else": { "properties": { "geometry": { "$ref": "#/$defs/ponto" } } }
+        }
+      ]
+    },
+    "propriedades": {
+      "type": "object",
+      "required": ["origin", "code", "kind"],
+      "allOf": [{ "$ref": "#/$defs/semDadoPessoal" }],
+      "properties": {
+        "origin": { "$ref": "#/$defs/origem" },
+        "code": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "kind": {
+          "enum": ["borehole", "monitoring_well", "vapor_well", "piezometer", "supply_well", "sev", "ert_line", "sample_point"]
+        },
+        "native_xy": {
+          "description": "Coordenadas no SRC de origem, com o EPSG (P2). Na linha, é o início dela. Nulo quando a origem só guarda latitude e longitude.",
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["x", "y", "epsg"],
+              "properties": {
+                "x": { "type": "number" },
+                "y": { "type": "number" },
+                "epsg": { "type": "integer", "minimum": 1024, "maximum": 999999 }
+              }
+            }
+          ]
+        },
+        "z_ground_m": { "$ref": "#/$defs/cota" },
+        "z_arbitrary": { "type": "boolean" },
+        "date": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/data" }] },
+        "links": {
+          "description": "Endereço do registro na origem (P5). Só os três domínios oficiais (P9).",
+          "type": "object",
+          "properties": {
+            "estrato": { "$ref": "#/$defs/linkOficial" },
+            "rhoa": { "$ref": "#/$defs/linkOficial" },
+            "phreatica": { "$ref": "#/$defs/linkOficial" }
+          },
+          "additionalProperties": { "$ref": "#/$defs/linkOficial" }
+        },
+        "total_depth_m": { "$ref": "#/$defs/profundidadeOuNulo" },
+        "construction": { "$ref": "#/$defs/construcao" },
+        "lithology": {
+          "type": "array",
+          "maxItems": 200,
+          "items": { "$ref": "#/$defs/camadaLitologica" }
+        },
+        "drilling_water_level": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["depth_m"],
+              "properties": {
+                "depth_m": { "type": "number", "minimum": -50, "maximum": 3000 },
+                "kind": { "enum": ["initial", "final"] }
+              }
+            }
+          ]
+        },
+        "array_type": { "$ref": "#/$defs/textoCurto" },
+        "azimuth_deg": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/azimute" }] },
+        "equipment": { "$ref": "#/$defs/textoCurto" }
+      }
+    },
+    "construcao": {
+      "description": "Construção do furo ou do poço. Diâmetros em milímetros; trechos em metros de profundidade.",
+      "type": ["object", "null"],
+      "properties": {
+        "bore_diameter_mm": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 2000 },
+        "casing_diameter_mm": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 2000 },
+        "screen": { "$ref": "#/$defs/intervaloOuNulo" },
+        "filter_pack": { "$ref": "#/$defs/intervaloOuNulo" },
+        "bentonite": { "$ref": "#/$defs/intervaloOuNulo" },
+        "surface_seal_bottom_m": {
+          "description": "Selo de concreto: da superfície até esta profundidade.",
+          "$ref": "#/$defs/profundidadeOuNulo"
+        },
+        "drilling_method": { "$ref": "#/$defs/textoCurto" }
+      }
+    },
+    "camadaLitologica": {
+      "type": "object",
+      "required": ["top_m", "bottom_m", "material", "basis"],
+      "properties": {
+        "top_m": { "$ref": "#/$defs/profundidade" },
+        "bottom_m": { "$ref": "#/$defs/profundidade" },
+        "material": { "type": "string", "maxLength": 80 },
+        "description": { "$ref": "#/$defs/textoLongo" },
+        "basis": {
+          "description": "P6: observado no furo (observed) ou sugerido pela geofísica (interpreted_geophysics).",
+          "enum": ["observed", "interpreted_geophysics"]
+        }
+      }
+    },
+    "campanha": {
+      "type": "object",
+      "required": ["origin"],
+      "properties": {
+        "origin": { "$ref": "#/$defs/origem" },
+        "name": { "$ref": "#/$defs/textoCurto" }
+      }
+    },
+    "leituraNa": {
+      "description": "Uma leitura de N.A. A identidade é poço + campanha + data e hora.",
+      "type": "object",
+      "required": ["point", "campaign", "measured_at", "status"],
+      "allOf": [{ "$ref": "#/$defs/semDadoPessoal" }],
+      "properties": {
+        "point": { "$ref": "#/$defs/origem" },
+        "campaign": { "$ref": "#/$defs/campanha" },
+        "measured_at": { "$ref": "#/$defs/dataHora" },
+        "reference": { "enum": ["top_of_casing", "ground"] },
+        "z_reference_m": { "$ref": "#/$defs/cota" },
+        "depth_to_water_m": {
+          "description": "Profundidade da água a partir da referência; negativa em poço surgente.",
+          "type": ["number", "null"],
+          "minimum": -50,
+          "maximum": 3000
+        },
+        "head_m": { "$ref": "#/$defs/cota" },
+        "lnapl_thickness_m": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "head_corrected_m": { "$ref": "#/$defs/cota" },
+        "lnapl_density": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 2 },
+        "z_origin": {
+          "description": "Origem da cota da referência. Valores recomendados: leveling, gnss_rtk, gps_navigation, estimated.",
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/codigo" }]
+        },
+        "sigma_z_m": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "reading_kind": {
+          "description": "Tipo da leitura. Valores recomendados: stabilized, sounding, drilling.",
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/codigo" }]
+        },
+        "status": {
+          "description": "Situação do poço na leitura. Valores recomendados: measured, dry, flowing, free_product, pumped, nearby_pumping, not_accessed.",
+          "$ref": "#/$defs/codigo"
+        },
+        "excluded_reason": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    },
+    "superficiePotenciometrica": {
+      "description": "Mapa do fluxo de uma campanha. A identidade é a campanha.",
+      "type": "object",
+      "required": ["campaign", "method"],
+      "properties": {
+        "campaign": { "$ref": "#/$defs/campanha" },
+        "method": {
+          "description": "Método de interpolação. Valor conhecido: tin_linear (triangulação com interpolação linear).",
+          "$ref": "#/$defs/codigo"
+        },
+        "contour_interval_m": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1000 },
+        "contours": {
+          "type": "object",
+          "required": ["type", "features"],
+          "properties": {
+            "type": { "const": "FeatureCollection" },
+            "features": {
+              "type": "array",
+              "maxItems": 5000,
+              "items": {
+                "type": "object",
+                "required": ["type", "geometry", "properties"],
+                "properties": {
+                  "type": { "const": "Feature" },
+                  "geometry": { "$ref": "#/$defs/linha" },
+                  "properties": {
+                    "type": "object",
+                    "required": ["head_m"],
+                    "properties": {
+                      "head_m": { "type": "number", "minimum": -500, "maximum": 9000 },
+                      "weak": {
+                        "description": "Trecho de pouca confiança (longe dos poços ou triângulo ruim).",
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "flow": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["azimuth_deg", "gradient"],
+              "properties": {
+                "azimuth_deg": { "$ref": "#/$defs/azimute" },
+                "gradient": { "description": "Adimensional (m/m).", "type": "number", "minimum": 0, "maximum": 10 }
+              }
+            }
+          ]
+        },
+        "wells_used": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/origem" } },
+        "wells_excluded": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/origem" } }
+      }
+    },
+    "geofisica": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["sev_1d", "ert_2d"] }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "sev_1d" } }, "required": ["kind"] }, "then": { "$ref": "#/$defs/sev1d" } },
+        { "if": { "properties": { "kind": { "const": "ert_2d" } }, "required": ["kind"] }, "then": { "$ref": "#/$defs/ert2d" } }
+      ]
+    },
+    "camadaGeofisica": {
+      "type": "object",
+      "required": ["top_m", "bottom_m", "rho_ohm_m", "basis"],
+      "properties": {
+        "top_m": { "$ref": "#/$defs/profundidade" },
+        "bottom_m": {
+          "description": "Nulo só no semiespaço (a última camada).",
+          "$ref": "#/$defs/profundidadeOuNulo"
+        },
+        "rho_ohm_m": { "description": "Resistividade em Ω·m.", "type": "number", "exclusiveMinimum": 0, "maximum": 10000000 },
+        "lithology": { "$ref": "#/$defs/textoCurto" },
+        "basis": {
+          "description": "P6: a litologia da SEV é sempre interpretada.",
+          "const": "interpreted_geophysics"
+        }
+      }
+    },
+    "sev1d": {
+      "description": "Interpretação de uma SEV. A identidade é o ponto da SEV.",
+      "type": "object",
+      "required": ["kind", "point", "layers"],
+      "properties": {
+        "kind": { "const": "sev_1d" },
+        "point": { "$ref": "#/$defs/origem" },
+        "rms_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "engine": { "type": "string", "maxLength": 50 },
+        "layers": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/camadaGeofisica" } },
+        "curve_type": { "type": ["string", "null"], "maxLength": 20 },
+        "dar_zarrouk": {
+          "description": "Parâmetros de Dar Zarrouk das camadas acima do semiespaço.",
+          "type": ["object", "null"],
+          "properties": {
+            "longitudinal_conductance_s": { "type": "number", "minimum": 0 },
+            "transverse_resistance_ohm_m2": { "type": "number", "minimum": 0 }
+          }
+        },
+        "water_table_estimated_m": { "$ref": "#/$defs/profundidadeOuNulo" },
+        "max_investigation_depth_m": { "$ref": "#/$defs/profundidadeOuNulo" }
+      }
+    },
+    "ert2d": {
+      "description": "Modelo invertido de uma linha de caminhamento. A identidade é a linha.",
+      "type": "object",
+      "required": ["kind", "line", "model"],
+      "properties": {
+        "kind": { "const": "ert_2d" },
+        "line": { "$ref": "#/$defs/origem" },
+        "rms_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "model": {
+          "description": "Malha do modelo: x_edges (m ao longo da linha, desde o início) e z_edges (m de profundidade) são as bordas das células; rho[iz][ix] em Ω·m; surface_elevation é a cota do terreno em cada borda x.",
+          "type": "object",
+          "required": ["x_edges", "z_edges", "rho"],
+          "properties": {
+            "x_edges": { "type": "array", "minItems": 2, "maxItems": 1001, "items": { "type": "number" } },
+            "z_edges": { "type": "array", "minItems": 2, "maxItems": 1001, "items": { "type": "number", "minimum": 0, "maximum": 3000 } },
+            "rho": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1000,
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1000,
+                "items": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 10000000 }
+              }
+            },
+            "surface_elevation": { "type": "array", "maxItems": 1001, "items": { "type": "number" } }
+          }
+        },
+        "depth_of_investigation_m": { "$ref": "#/$defs/profundidadeOuNulo" },
+        "method": { "type": "string", "maxLength": 50 }
+      }
+    }
+  }
+}

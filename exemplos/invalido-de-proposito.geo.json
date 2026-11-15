@@ -1,0 +1,205 @@
+{
+  "type": "FeatureCollection",
+  "geo_exchange": {
+    "schema": "https://estrato-perfis.github.io/geo-exchange/schema/1.0.json",
+    "version": "2.0.0",
+    "source": {
+      "app": "estrato-perfis",
+      "app_version": "2026-11-14",
+      "exported_at": "2026-11-14T10:22:00-03:00",
+      "project": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "Projeto demonstrativo",
+        "client": "Cliente exemplo"
+      }
+    },
+    "vertical_reference": "local"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "estrato-perfis:00000000-0000-4000-8000-0000000000a1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5499613,
+          -27.6000007
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a1"
+        },
+        "code": "PM-01",
+        "kind": "poco",
+        "native_xy": {
+          "x": 741870,
+          "y": 6944710,
+          "epsg": 31982
+        },
+        "z_ground_m": 6,
+        "z_arbitrary": false,
+        "date": "2026-09-25",
+        "total_depth_m": 4,
+        "construction": {
+          "bore_diameter_mm": 150,
+          "casing_diameter_mm": 50,
+          "screen": {
+            "top_m": 1.5,
+            "bottom_m": 4
+          },
+          "filter_pack": {
+            "top_m": 1.2,
+            "bottom_m": 4
+          },
+          "bentonite": {
+            "top_m": 0.9,
+            "bottom_m": 1.2
+          },
+          "surface_seal_bottom_m": 0.2,
+          "drilling_method": "Trado manual"
+        },
+        "lithology": [
+          {
+            "top_m": 0,
+            "bottom_m": 2.3,
+            "material": "Aterro",
+            "description": "Camada que se sobrepõe à seguinte.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 2,
+            "bottom_m": 3.6,
+            "material": "Areia",
+            "description": "Começa antes do fim da anterior.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 3.8,
+            "bottom_m": 3.7,
+            "material": "Argila",
+            "description": "Topo abaixo da base.",
+            "basis": "observed"
+          }
+        ],
+        "drilling_water_level": {
+          "depth_m": 2.1,
+          "kind": "final"
+        },
+        "fotos": [
+          "foto-do-furo.jpg"
+        ],
+        "links": {
+          "estrato": "https://site-qualquer.example.com/furo"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "estrato-perfis:00000000-0000-4000-8000-0000000000c1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          741865.4,
+          6944752.8
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a1"
+        },
+        "code": "SP-01",
+        "kind": "borehole",
+        "native_xy": {
+          "x": 741865.4,
+          "y": 6944752.8,
+          "epsg": 31982
+        },
+        "z_ground_m": 6.6,
+        "z_arbitrary": false,
+        "date": "2026-09-23",
+        "total_depth_m": 10.45,
+        "construction": {
+          "bore_diameter_mm": 63.5,
+          "casing_diameter_mm": null,
+          "screen": null,
+          "filter_pack": null,
+          "bentonite": null,
+          "surface_seal_bottom_m": null,
+          "drilling_method": "Percussão com circulação de água"
+        },
+        "lithology": [
+          {
+            "top_m": 0,
+            "bottom_m": 1,
+            "material": "Aterro",
+            "description": "Aterro areno-argiloso, marrom.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 1,
+            "bottom_m": 4.5,
+            "material": "Argila siltosa",
+            "description": "Argila siltosa mole, cinza escura, com matéria orgânica.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 4.5,
+            "bottom_m": 8.2,
+            "material": "Areia fina",
+            "description": "Areia fina pouco compacta a medianamente compacta, cinza clara.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 8.2,
+            "bottom_m": 10.45,
+            "material": "Silte arenoso",
+            "description": "Silte arenoso rijo, variegado (solo residual).",
+            "basis": "observed"
+          }
+        ],
+        "drilling_water_level": {
+          "depth_m": 2.4,
+          "kind": "initial"
+        }
+      }
+    }
+  ],
+  "water_levels": [
+    {
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000ff"
+      },
+      "campaign": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000d9"
+        },
+        "name": "Campanha sem fuso"
+      },
+      "measured_at": "2026-10-08T09:10",
+      "status": "measured",
+      "depth_to_water_m": 2.1
+    }
+  ],
+  "geophysics": [
+    {
+      "kind": "sev_1d",
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "layers": [
+        {
+          "top_m": 0,
+          "bottom_m": null,
+          "rho_ohm_m": 100,
+          "basis": "observed"
+        }
+      ]
+    }
+  ]
+}
