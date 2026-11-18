@@ -1,0 +1,227 @@
+{
+  "type": "FeatureCollection",
+  "geo_exchange": {
+    "schema": "https://estrato-perfis.github.io/geo-exchange/schema/1.1.json",
+    "version": "1.1.0",
+    "source": {
+      "app": "phreatica",
+      "app_version": "2026-11-16",
+      "exported_at": "2026-11-16T13:00:00-03:00",
+      "project": {
+        "id": "00000000-0000-4000-8000-000000000101",
+        "name": "Área demonstrativa",
+        "client": "Cliente exemplo"
+      }
+    },
+    "vertical_reference": "local"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "estrato-perfis:00000000-0000-4000-8000-0000000000a1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5499613,
+          -27.6000007
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a1"
+        },
+        "code": "PM-01",
+        "kind": "monitoring_well",
+        "native_xy": {
+          "x": 741820,
+          "y": 6944710,
+          "epsg": 31982
+        },
+        "z_ground_m": 6,
+        "z_arbitrary": false,
+        "date": "2026-09-25",
+        "total_depth_m": 4,
+        "construction": {
+          "bore_diameter_mm": 150,
+          "casing_diameter_mm": 50,
+          "screen": {
+            "top_m": 1.5,
+            "bottom_m": 4
+          },
+          "filter_pack": {
+            "top_m": 1.2,
+            "bottom_m": 4
+          },
+          "bentonite": {
+            "top_m": 0.9,
+            "bottom_m": 1.2
+          },
+          "surface_seal_bottom_m": 0.2,
+          "drilling_method": "Trado manual"
+        },
+        "lithology": [
+          {
+            "top_m": 0,
+            "bottom_m": 1.2,
+            "material": "Aterro",
+            "description": "Aterro argiloso marrom, com fragmentos de tijolo.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 1.2,
+            "bottom_m": 2.6,
+            "material": "Areia argilosa",
+            "description": "Areia fina argilosa, cinza, úmida.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 2.6,
+            "bottom_m": 4,
+            "material": "Areia",
+            "description": "Areia fina a média, esbranquiçada, bem selecionada, saturada.",
+            "basis": "observed"
+          }
+        ],
+        "drilling_water_level": {
+          "depth_m": 2.1,
+          "kind": "final"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "phreatica:00000000-0000-4000-8000-0000000000h6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5511642,
+          -27.6005634
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "phreatica",
+          "id": "00000000-0000-4000-8000-0000000000h6"
+        },
+        "code": "PM-06 (planejado)",
+        "kind": "monitoring_well",
+        "native_xy": {
+          "x": 741700,
+          "y": 6944650,
+          "epsg": 31982
+        },
+        "z_ground_m": 5.9,
+        "z_arbitrary": false,
+        "date": null,
+        "planned": true,
+        "total_depth_m": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "phreatica:00000000-0000-4000-8000-0000000000h7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5483596,
+          -27.5991604
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "phreatica",
+          "id": "00000000-0000-4000-8000-0000000000h7"
+        },
+        "code": "PM-07 (planejado)",
+        "kind": "monitoring_well",
+        "native_xy": {
+          "x": 741980,
+          "y": 6944800,
+          "epsg": 31982
+        },
+        "z_ground_m": 6.7,
+        "z_arbitrary": false,
+        "date": null,
+        "planned": true,
+        "total_depth_m": null
+      }
+    }
+  ],
+  "obligations": [
+    {
+      "origin": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000k1"
+      },
+      "title": "Campanha semestral de água subterrânea",
+      "kind": "chemistry_campaign",
+      "authority": "Órgão exemplo",
+      "reference": "LO 000/2026, condicionante 7 (informada pelo usuário)",
+      "due_date": "2027-05-10",
+      "recurrence": {
+        "every": 6,
+        "unit": "month"
+      },
+      "points": [
+        {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a1"
+        },
+        {
+          "app": "phreatica",
+          "id": "00000000-0000-4000-8000-0000000000h6"
+        },
+        {
+          "app": "phreatica",
+          "id": "00000000-0000-4000-8000-0000000000h7"
+        }
+      ],
+      "status": "open",
+      "done_at": null
+    },
+    {
+      "origin": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000k2"
+      },
+      "title": "Entrega do relatório de monitoramento",
+      "kind": "report_submission",
+      "authority": "Órgão exemplo",
+      "due_date": "2026-12-15",
+      "recurrence": {
+        "every": 1,
+        "unit": "year"
+      },
+      "status": "open"
+    },
+    {
+      "origin": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000k3"
+      },
+      "title": "Relatório da investigação confirmatória",
+      "kind": "report_submission",
+      "due_date": "2026-10-30",
+      "recurrence": null,
+      "status": "done",
+      "done_at": "2026-10-28"
+    },
+    {
+      "origin": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000k4"
+      },
+      "title": "Renovação da licença de operação",
+      "kind": "license_renewal",
+      "authority": "Órgão exemplo",
+      "reference": "LO 000/2026",
+      "due_date": "2030-03-01",
+      "recurrence": {
+        "every": 4,
+        "unit": "year"
+      },
+      "status": "open"
+    }
+  ]
+}

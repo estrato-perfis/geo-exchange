@@ -1,8 +1,8 @@
 # geo-exchange
 
-O **geo-exchange** é um arquivo comum, com extensão `.geo.json`, para trocar dados de campo entre três sistemas brasileiros: o [Estrato Perfis](https://estratoperfis.com.br) (furos, poços e monitoramento), o [Rhoa Geo](https://rhoageo.com) (eletrorresistividade) e o [Phreatica](https://phreatica.com) (hidroquímica). Ele leva furos, poços, construção, litologia, níveis d'água, o mapa potenciométrico e a geofísica (SEV e caminhamento). É um GeoJSON válido (RFC 7946): abre direto no QGIS, sem plugin.
+O **geo-exchange** é um arquivo comum, com extensão `.geo.json`, para trocar dados de campo entre três sistemas brasileiros: o [Estrato Perfis](https://estratoperfis.com.br) (furos, poços e monitoramento), o [Rhoa Geo](https://rhoageo.com) (eletrorresistividade) e o [Phreatica](https://phreatica.com) (hidroquímica). Ele leva furos, poços, construção, litologia, níveis d'água, o mapa potenciométrico, a geofísica (SEV e caminhamento) e, desde a 1.1, amostras e resultados de laboratório, ensaios hidráulicos, prazos da área e perfis do terreno. É um GeoJSON válido (RFC 7946): abre direto no QGIS, sem plugin.
 
-Este repositório tem o **JSON Schema** da versão 1.0 (`schema/1.0.json`), **exemplos fictícios** (`exemplos/`) e um **validador** pequeno em JavaScript, com mensagens em português.
+Este repositório tem o **JSON Schema** das versões 1.0 (`schema/1.0.json`) e **1.1** (`schema/1.1.json`), **exemplos fictícios** (`exemplos/`) e um **validador** pequeno em JavaScript, com mensagens em português.
 
 > Todos os exemplos são **fictícios**: nomes, coordenadas, camadas e medidas foram inventados e não representam nenhum local, cliente ou pessoa real. Não servem para projeto.
 
@@ -14,8 +14,8 @@ Um `FeatureCollection` GeoJSON com um cabeçalho `geo_exchange` e blocos extras 
 {
   "type": "FeatureCollection",
   "geo_exchange": {
-    "schema": "https://estrato-perfis.github.io/geo-exchange/schema/1.0.json",
-    "version": "1.0.0",
+    "schema": "https://estrato-perfis.github.io/geo-exchange/schema/1.1.json",
+    "version": "1.1.0",
     "source": { "app": "estrato-perfis", "app_version": "2026-11-14", "exported_at": "2026-11-14T10:22:00-03:00",
                 "project": { "id": "…", "name": "Projeto demonstrativo", "client": "Cliente exemplo" } },
     "vertical_reference": "local"           // local | imbituba | arbitraria
@@ -24,8 +24,11 @@ Um `FeatureCollection` GeoJSON com um cabeçalho `geo_exchange` e blocos extras 
   "water_levels": [ … ],                    // leituras de N.A.
   "potentiometric_surfaces": [ … ],         // mapa do fluxo
   "geophysics": [ … ],                      // sev_1d e ert_2d
-  "samples": [],                            // reservado na v1
-  "results": []                             // reservado na v1
+  "samples": [ … ],                         // amostras (1.1)
+  "results": [ … ],                         // resultados de laboratório e de campo (1.1)
+  "hydraulic_tests": [ … ],                 // ensaios hidráulicos: K, T, S (1.1)
+  "obligations": [ … ],                     // prazos da área (1.1)
+  "terrain_profiles": [ … ]                 // perfis do terreno (1.1)
 }
 ```
 
@@ -42,9 +45,13 @@ Um `FeatureCollection` GeoJSON com um cabeçalho `geo_exchange` e blocos extras 
 | `water_levels` | Leituras de N.A. por campanha, com carga e fase livre | **Grava** e lê | Lê | Grava (N.A. medido na amostragem) e lê |
 | `potentiometric_surfaces` | Isolinhas, direção e gradiente do fluxo | **Grava** | — | Lê (pluma sobre o fluxo) |
 | `geophysics` | Camadas da SEV (`sev_1d`), modelo 2D do caminhamento (`ert_2d`) | Lê | **Grava** | Lê |
-| `samples` e `results` | Amostras e resultados de laboratório | Lê, depois | — | **Grava** (depois) |
+| `samples` e `results` (1.1) | Amostras (ponto, data, matriz, tipo: normal, duplicata, brancos) e resultados (parâmetro, CAS, valor, `<` ou `=`, LQ, unidade, fração, laboratório ou campo) | Lê (símbolo do poço pelo resultado) | Lê (condutividade e cloreto ao lado do caminhamento) | **Grava** e lê |
+| `hydraulic_tests` (1.1) | Resultado do ensaio: K, T, S ou vazão específica, trecho ensaiado e a biblioteca que fez a conta | **Grava** | — | Lê (velocidade e tempo de trânsito da pluma) |
+| `obligations` (1.1) | Prazos da área como o usuário informou: campanha, relatório, renovação de licença ou outorga, com recorrência | Grava os seus | Grava os seus | **Dona da agenda**: grava e lê |
+| `geophysics` com data (1.1) | A mesma linha de caminhamento em datas diferentes (`measured_at`) e, se houver, a cargabilidade | Lê (fundo da seção) | **Grava** | Lê |
+| `terrain_profiles` (1.1) | Distância e cota ao longo de uma linha | Grava e lê | Grava e lê | — |
 
-Os blocos `samples` e `results` ficam **reservados na v1**: o nome existe e o schema só exige que sejam listas. O conteúdo será definido numa versão 1.x.
+Num arquivo 1.0, `samples` e `results` continuam só listas (eram reservados). Na 1.1 eles têm schema.
 
 Cada produto grava só o que é dele e lê o que precisa dos outros: são 3 leitores e 3 gravadores de um formato só, e não 6 formatos de dupla.
 
@@ -62,8 +69,10 @@ Além desses:
 
 - **Campos desconhecidos são aceitos.** O leitor ignora sem erro o que não conhece (P7). Nenhum objeto do schema fecha os campos.
 - **Sem dado pessoal por padrão** (P8). Ficam fora fotos, logo, nome do técnico e registro profissional; cliente e projeto ficam.
+- **Medição, não julgamento** (P10, desde a 1.1). Amostras, resultados e ensaios levam o número, a unidade e a fonte; nunca limite de norma, "excede", "conforme", "contaminado" ou classe de risco. Cada produto compara com a sua base normativa, na versão dela.
+- **Tipo certo em toda referência** (P11, desde a 1.1). A leitura de N.A. e o ensaio apontam para poço ou furo; a amostra, para poço, furo ou `sample_point`; a SEV, para um `sev`; o caminhamento e o perfil do terreno, para um `ert_line`.
 - **Limites na leitura** (P9). São estes:
-  - 5 MB por arquivo, 500 pontos e 20 000 leituras;
+  - 5 MB por arquivo (até 10 MB na 1.1 quando há resultados de laboratório), 500 pontos, 20 000 leituras, 5 000 amostras e 50 000 resultados;
   - texto com tamanho máximo;
   - links só para `estratoperfis.com.br`, `rhoageo.com` e `phreatica.com`, em https.
 
@@ -74,7 +83,9 @@ Além desses:
 | `features` | `properties.origin` (app + id) |
 | `water_levels` | poço (`point`) + campanha (`campaign.origin`) + `measured_at` |
 | `potentiometric_surfaces` | campanha (`campaign.origin`) |
-| `geophysics` | `kind` + ponto da SEV (`point`) ou linha (`line`) |
+| `geophysics` | `kind` + ponto da SEV (`point`) ou linha (`line`); no `ert_2d` com data (1.1), linha + `measured_at` |
+| `samples`, `hydraulic_tests`, `obligations`, `terrain_profiles` (1.1) | `origin` |
+| `results` (1.1) | amostra + parâmetro (CAS ou nome) + fração + `expressed_as` + `source` |
 
 As leituras, os mapas e a geofísica apontam para pontos pelo `origin`, e esses pontos precisam estar em `features` no mesmo arquivo.
 
@@ -86,6 +97,8 @@ O formato usa versão semântica, declarada pelo gravador em `geo_exchange.versi
 - **versão maior** (2.0): quebra a compatibilidade.
 
 Um leitor da série 1 aceita **qualquer 1.x.y** e ignora os campos que não conhece. O schema `1.0.json` aceita `version` de `1.0.0` a `1.x.y`; uma versão `2.x` é recusada, porque é outro formato.
+
+**Qual schema o validador usa:** o da versão declarada no arquivo. Um arquivo `1.0.x` é conferido com o schema 1.0, do mesmo jeito de antes; um `1.1.x` (ou uma 1.2 futura) com o schema 1.1. O que a 1.1 endureceu (P8 em profundidade, tipo certo nas leituras e nos mapas, leitura repetida pelo instante, EPSG fora do Brasil) é **erro** num arquivo 1.1 e só **aviso** num 1.0, para não quebrar arquivo já gravado.
 
 ## Como validar?
 
@@ -157,13 +170,19 @@ O JSON Schema não compara um valor com outro. Por isso o validador faz estas co
 - as camadas não se sobrepõem (lacuna é aceita, por exemplo um trecho sem recuperação), e só a última camada da SEV (o semiespaço) tem `bottom_m` nulo;
 - a `geometry` está em longitude e latitude válidas. A longitude vai de -180 a 180 e a latitude, de -90 a 90. Fora disso a coordenada é impossível e dá **erro**, com uma dica quando parece UTM;
 - a coordenada válida que cai fora de uma caixa larga em volta do Brasil (longitude de -75 a -28, latitude de -35 a 6) dá só **aviso**, pela decisão G10. O mesmo vale quando a ordem parece trocada. O arquivo continua válido, e cada produto pode recusar o ponto na importação, se quiser. A caixa é larga de propósito: cobre o Uruguai, o Paraguai e partes dos vizinhos;
-- o `native_xy` bate com a `geometry`, com tolerância de 1 m; a diferença é **erro** mesmo quando a coordenada está fora do Brasil. A conferência vale para o SIRGAS 2000 / UTM (EPSG 31972 a 31976 e 31978 a 31985) e para as geográficas SIRGAS 2000 (4674) e WGS 84 (4326); outros EPSG não são conferidos;
-- as leituras, os mapas e a geofísica apontam para pontos que estão em `features`, e do tipo certo: `sev_1d` aponta para um `sev`, e `ert_2d`, para um `ert_line`;
+- o `native_xy` bate com a `geometry`, com tolerância de 1 m; a diferença é **erro** mesmo quando a coordenada está fora do Brasil. A conferência vale para o SIRGAS 2000 / UTM (EPSG 31972 a 31976 e 31978 a 31985; desde a 1.1, também 31965 a 31971 e 31977) e para as geográficas SIRGAS 2000 (4674) e WGS 84 (4326). Num arquivo 1.1, outro EPSG dá **aviso** de que não foi conferido;
+- as leituras, os mapas, a geofísica, as amostras, os ensaios, os prazos e os perfis do terreno apontam para pontos que estão em `features`, e do tipo certo (P11);
+- a leitura de N.A. repetida é reconhecida pelo **instante**, em qualquer fuso (`09:10-03:00` e `12:10Z` são a mesma hora);
 - a malha do `ert_2d` fecha:
   - `rho[iz][ix]` tem uma linha por intervalo de `z_edges` e uma célula por intervalo de `x_edges`;
   - as bordas são crescentes;
   - `surface_elevation` tem um valor por borda x;
-- nenhum texto, nem em campo desconhecido, traz arquivo embutido (`data:`) ou passa de 10 000 caracteres.
+- nenhum texto, nem em campo desconhecido, traz arquivo embutido (`data:`) ou passa de 10 000 caracteres;
+- os campos proibidos pelo P8 não aparecem em **nenhum nível** do arquivo (1.1);
+- nenhum campo de julgamento em amostras, resultados e ensaios (P10, 1.1);
+- o resultado aponta para uma amostra do arquivo; com `qualifier` `=` ou `>`, o valor é um número; LD maior que o LQ dá aviso;
+- o ensaio hidráulico tem pelo menos um de K, T ou vazão específica; o perfil do terreno tem distâncias crescentes; a cargabilidade tem a mesma malha de `rho`;
+- o endereço do schema com o marcador antigo `ORGANIZACAO` dá aviso.
 
 ## Exemplos
 
@@ -175,6 +194,11 @@ O JSON Schema não compara um valor com outro. Por isso o validador faz estas co
 | [`misto-estrato-e-rhoa.geo.json`](exemplos/misto-estrato-e-rhoa.geo.json) | Um poço do Estrato com leitura em fase livre, a cópia somente leitura da SEV do Rhoa, os blocos reservados vazios e um campo desconhecido, que o leitor ignora |
 | [`aviso-fora-do-brasil.geo.json`](exemplos/aviso-fora-do-brasil.geo.json) | Válido com aviso: uma SEV fictícia na Patagônia, fora da área do Brasil |
 | [`invalido-de-proposito.geo.json`](exemplos/invalido-de-proposito.geo.json) | Inválido de propósito, com 15 erros e nenhum aviso, para o teste |
+| [`1.1-phreatica-amostras-e-resultados.geo.json`](exemplos/1.1-phreatica-amostras-e-resultados.geo.json) | **1.1.** Campanha da Phreatica: amostra, duplicata, branco de viagem e água superficial; resultados de laboratório (`=` e `<`, nitrato como N) e de campo; o N.A. medido antes da coleta |
+| [`1.1-estrato-ensaios-hidraulicos.geo.json`](exemplos/1.1-estrato-ensaios-hidraulicos.geo.json) | **1.1.** Slug test (K) num poço de monitoramento, bombeamento (T, S) e teste escalonado (vazão específica) num poço tubular, unidade aquífera e o prazo da campanha de N.A. |
+| [`1.1-rhoa-caminhamento-no-tempo.geo.json`](exemplos/1.1-rhoa-caminhamento-no-tempo.geo.json) | **1.1.** A mesma linha de caminhamento em duas datas, com cargabilidade na segunda, e o perfil do terreno |
+| [`1.1-phreatica-agenda-e-pontos-planejados.geo.json`](exemplos/1.1-phreatica-agenda-e-pontos-planejados.geo.json) | **1.1.** Dois poços planejados (`planned`) e a agenda da área: campanha semestral, relatório, renovação da licença |
+| [`1.1-invalido-de-proposito.geo.json`](exemplos/1.1-invalido-de-proposito.geo.json) | **1.1.** Inválido de propósito, com 10 erros das regras novas (P8 em profundidade, P10, P11, resultado sem amostra, leitura repetida em outro fuso…) |
 
 Menos no exemplo de aviso, as coordenadas foram escolhidas em SIRGAS 2000 / UTM 22S (EPSG 31982), numa região plausível de Florianópolis (SC). Elas foram convertidas para longitude e latitude com a biblioteca [`geotecnia-br`](https://github.com/estrato-perfis/geotecnia-br). O gradiente usa o plano por três poços da mesma biblioteca. Para regerar os exemplos:
 
@@ -200,7 +224,7 @@ A conversão UTM e o gradiente vêm de uma cópia de `utm.js` e `hidraulica.js` 
 
 ## Endereço do schema
 
-O `$id` do schema e o campo `geo_exchange.schema` dos exemplos usam o marcador `https://estrato-perfis.github.io/geo-exchange/schema/1.0.json`. O endereço definitivo é o GitHub Pages da organização do Estrato no GitHub, que ainda não existe. **Na publicação, o marcador `estrato-perfis` é trocado pelo nome da organização** (passo a passo no `PUBLICAR.md` do monorepo).
+Os schemas ficam no GitHub Pages da organização do Estrato: `https://estrato-perfis.github.io/geo-exchange/schema/1.0.json` (no ar desde 15/11/2026) e `https://estrato-perfis.github.io/geo-exchange/schema/1.1.json` (no ar quando a release 1.1.0 for publicada). O gravador escreve no campo `geo_exchange.schema` o endereço da versão que gravou.
 
 ## Licenças
 

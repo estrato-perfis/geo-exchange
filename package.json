@@ -1,13 +1,14 @@
 {
   "name": "geo-exchange",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Schema, exemplos fictícios e validador do geo-exchange (.geo.json), o arquivo comum do Estrato Perfis, do Rhoa Geo e do Phreatica para trocar furos, poços, níveis d'água, mapa potenciométrico e geofísica.",
+  "description": "Schema, exemplos fictícios e validador do geo-exchange (.geo.json), o arquivo comum do Estrato Perfis, do Rhoa Geo e do Phreatica para trocar furos, poços, níveis d'água, mapa potenciométrico, geofísica e, desde a 1.1, amostras, resultados, ensaios hidráulicos e prazos.",
   "type": "module",
   "main": "./src/index.js",
   "exports": {
     ".": "./src/index.js",
-    "./schema/1.0.json": "./schema/1.0.json"
+    "./schema/1.0.json": "./schema/1.0.json",
+    "./schema/1.1.json": "./schema/1.1.json"
   },
   "bin": {
     "geo-exchange-validar": "./bin/validar.mjs"

@@ -8,11 +8,14 @@ import {gerarExemplos, texto} from '../scripts/gerar-exemplos.mjs';
 const PASTA = new URL('../exemplos/', import.meta.url);
 const arquivos = readdirSync(PASTA).filter((n) => n.endsWith('.geo.json'));
 const ler = (nome) => readFileSync(new URL(nome, PASTA), 'utf8');
-const validos = arquivos.filter((n) => !n.startsWith('invalido'));
+const validos = arquivos.filter((n) => !n.includes('invalido'));
+// Os exemplos da 1.1 começam por "1.1-"; os outros são da 1.0 e não mudam (P7).
+const da10 = arquivos.filter((n) => !n.startsWith('1.1-'));
+const validos10 = validos.filter((n) => da10.includes(n));
 
-test('há de 4 a 6 exemplos, com pelo menos um inválido', () => {
-  assert.ok(arquivos.length >= 4 && arquivos.length <= 6, `há ${arquivos.length} exemplos`);
-  assert.ok(arquivos.some((n) => n.startsWith('invalido')));
+test('1.0: há de 4 a 6 exemplos, com pelo menos um inválido', () => {
+  assert.ok(da10.length >= 4 && da10.length <= 6, `há ${da10.length} exemplos da 1.0`);
+  assert.ok(da10.some((n) => n.startsWith('invalido')));
 });
 
 for (const nome of validos) {
@@ -40,8 +43,8 @@ test('os exemplos estão em dia com o gerador (node scripts/gerar-exemplos.mjs)'
   for (const [nome, objeto] of Object.entries(gerados)) assert.equal(ler(nome).replaceAll('\r\n', '\n'), texto(objeto), nome);
 });
 
-test('os exemplos apontam para o schema 1.0 e cobrem os blocos', () => {
-  const docs = validos.map((n) => JSON.parse(ler(n)));
+test('os exemplos da 1.0 apontam para o schema 1.0 e cobrem os blocos', () => {
+  const docs = validos10.map((n) => JSON.parse(ler(n)));
   for (const d of docs) assert.equal(d.geo_exchange.schema, SCHEMA.$id);
   const blocos = new Set(docs.flatMap((d) => Object.keys(d)));
   for (const b of ['features', 'water_levels', 'potentiometric_surfaces', 'geophysics', 'samples', 'results']) assert.ok(blocos.has(b), b);

@@ -1,0 +1,323 @@
+{
+  "type": "FeatureCollection",
+  "geo_exchange": {
+    "schema": "https://estrato-perfis.github.io/geo-exchange/schema/1.1.json",
+    "version": "1.1.0",
+    "source": {
+      "app": "rhoa-geo",
+      "app_version": "2026-11-16",
+      "exported_at": "2026-11-16T12:00:00-03:00",
+      "project": {
+        "id": "prj-00000000-0000-4000-8000-0000000000b0",
+        "name": "Projeto demonstrativo",
+        "client": "Cliente exemplo"
+      }
+    },
+    "vertical_reference": "local"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "rhoa-geo:ert-00000000-0000-4000-8000-0000000000b2",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -48.5508,
+            -27.5992
+          ],
+          [
+            -48.5484208,
+            -27.599158
+          ]
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "rhoa-geo",
+          "id": "ert-00000000-0000-4000-8000-0000000000b2"
+        },
+        "code": "LT-01",
+        "kind": "ert_line",
+        "native_xy": null,
+        "z_ground_m": 6.4,
+        "z_arbitrary": false,
+        "date": "2026-10-03",
+        "array_type": "Dipolo-Dipolo",
+        "azimuth_deg": 90,
+        "equipment": "Resistivímetro fictício R-100"
+      }
+    }
+  ],
+  "geophysics": [
+    {
+      "kind": "ert_2d",
+      "line": {
+        "app": "rhoa-geo",
+        "id": "ert-00000000-0000-4000-8000-0000000000b2"
+      },
+      "rms_pct": 4.1,
+      "model": {
+        "x_edges": [
+          0,
+          40,
+          80,
+          120,
+          160,
+          200,
+          235
+        ],
+        "z_edges": [
+          0,
+          2,
+          5,
+          10,
+          18,
+          30
+        ],
+        "rho": [
+          [
+            380,
+            410,
+            450,
+            300,
+            260,
+            240
+          ],
+          [
+            120,
+            95,
+            90,
+            80,
+            70,
+            75
+          ],
+          [
+            60,
+            55,
+            40,
+            35,
+            45,
+            50
+          ],
+          [
+            150,
+            140,
+            90,
+            85,
+            160,
+            210
+          ],
+          [
+            900,
+            1100,
+            1000,
+            850,
+            1300,
+            1500
+          ]
+        ],
+        "surface_elevation": [
+          6.4,
+          6.5,
+          6.6,
+          6.5,
+          6.3,
+          6.2,
+          6.2
+        ]
+      },
+      "depth_of_investigation_m": 28,
+      "method": "occam",
+      "measured_at": "2026-04-03",
+      "campaign": {
+        "origin": {
+          "app": "rhoa-geo",
+          "id": "cmp-00000000-0000-4000-8000-0000000000b3"
+        },
+        "name": "Levantamento 1"
+      }
+    },
+    {
+      "kind": "ert_2d",
+      "line": {
+        "app": "rhoa-geo",
+        "id": "ert-00000000-0000-4000-8000-0000000000b2"
+      },
+      "rms_pct": 4.1,
+      "model": {
+        "x_edges": [
+          0,
+          40,
+          80,
+          120,
+          160,
+          200,
+          235
+        ],
+        "z_edges": [
+          0,
+          2,
+          5,
+          10,
+          18,
+          30
+        ],
+        "rho": [
+          [
+            380,
+            410,
+            450,
+            300,
+            260,
+            240
+          ],
+          [
+            120,
+            95,
+            90,
+            80,
+            70,
+            75
+          ],
+          [
+            60,
+            38.5,
+            28,
+            24.5,
+            45,
+            50
+          ],
+          [
+            150,
+            140,
+            90,
+            85,
+            160,
+            210
+          ],
+          [
+            900,
+            1100,
+            1000,
+            850,
+            1300,
+            1500
+          ]
+        ],
+        "surface_elevation": [
+          6.4,
+          6.5,
+          6.6,
+          6.5,
+          6.3,
+          6.2,
+          6.2
+        ],
+        "chargeability": [
+          [
+            1.58,
+            1.46,
+            1.33,
+            2,
+            2.31,
+            2.5
+          ],
+          [
+            5,
+            6.32,
+            6.67,
+            7.5,
+            8.57,
+            8
+          ],
+          [
+            10,
+            15.58,
+            21.43,
+            24.49,
+            13.33,
+            12
+          ],
+          [
+            4,
+            4.29,
+            6.67,
+            7.06,
+            3.75,
+            2.86
+          ],
+          [
+            0.67,
+            0.55,
+            0.6,
+            0.71,
+            0.46,
+            0.4
+          ]
+        ]
+      },
+      "depth_of_investigation_m": 28,
+      "method": "occam",
+      "measured_at": "2026-10-03",
+      "campaign": {
+        "origin": {
+          "app": "rhoa-geo",
+          "id": "cmp-00000000-0000-4000-8000-0000000000b4"
+        },
+        "name": "Levantamento 2"
+      }
+    }
+  ],
+  "terrain_profiles": [
+    {
+      "origin": {
+        "app": "rhoa-geo",
+        "id": "ter-00000000-0000-4000-8000-0000000000b5"
+      },
+      "line": {
+        "app": "rhoa-geo",
+        "id": "ert-00000000-0000-4000-8000-0000000000b2"
+      },
+      "start": [
+        -48.5508,
+        -27.5992
+      ],
+      "end": [
+        -48.5484208,
+        -27.599158
+      ],
+      "points": [
+        {
+          "distance_m": 0,
+          "z_m": 6.4
+        },
+        {
+          "distance_m": 40,
+          "z_m": 6.5
+        },
+        {
+          "distance_m": 80,
+          "z_m": 6.6
+        },
+        {
+          "distance_m": 120,
+          "z_m": 6.5
+        },
+        {
+          "distance_m": 160,
+          "z_m": 6.3
+        },
+        {
+          "distance_m": 200,
+          "z_m": 6.2
+        },
+        {
+          "distance_m": 235,
+          "z_m": 6.2
+        }
+      ],
+      "z_origin": "gnss_rtk"
+    }
+  ]
+}

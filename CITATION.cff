@@ -4,7 +4,7 @@ title: "geo-exchange: formato comum (.geo.json) para furos, poços, níveis d'á
 type: software
 authors:
   - name: "Estrato Perfis"
-version: "1.0.0"
+version: "1.1.0"
 license:
   - CC0-1.0
   - MIT

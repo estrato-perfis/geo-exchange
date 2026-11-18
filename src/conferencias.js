@@ -4,13 +4,38 @@
 // Nenhuma lança erro: o que não tem o tipo esperado é pulado (o schema já reclama dele).
 
 import {latlonParaUtm, utmParaLatlon} from './vendor/utm.js';
-import {caminhoDe} from './mensagens.js';
+import {caminhoDe, mensagemCampoProibido} from './mensagens.js';
 
 /** Limites do formato (P9) que valem fora do schema. */
 export const LIMITES = {
   bytesArquivo: 5 * 1024 * 1024,
+  /** 1.1: um arquivo com resultados de laboratório (results) pode ir até 10 MB. */
+  bytesArquivoComResultados: 10 * 1024 * 1024,
   caracteresTexto: 10000,
 };
+
+/** P8: nomes de campo que não podem ir em nenhum nível do arquivo (os mesmos do schema). */
+export const CAMPOS_PROIBIDOS = [
+  'photo', 'photos', 'foto', 'fotos', 'image', 'images', 'imagem', 'imagens', 'logo', 'logotipo', 'signature',
+  'assinatura', 'technician', 'technician_name', 'tecnico', 'responsavel_tecnico', 'responsible', 'crea', 'cft', 'art',
+  'professional_registration', 'registro_profissional',
+];
+
+/** P10 (1.1): nomes de campo de julgamento, recusados em samples, results e hydraulic_tests. O arquivo leva medição. */
+export const CAMPOS_DE_JULGAMENTO = [
+  'exceeds', 'exceeded', 'exceedance', 'compliant', 'compliance', 'conforme', 'conformidade', 'excede', 'excedeu',
+  'excedencia', 'contaminado', 'contaminated', 'approved', 'aprovado', 'limit', 'limite', 'guideline',
+  'guideline_value', 'valor_orientador', 'risk', 'risco',
+];
+
+/** Versão menor declarada em geo_exchange.version (1.0.x → 0, 1.1.x → 1). Sem versão legível, 0. */
+export function versaoMenor(doc) {
+  const v = doc?.geo_exchange?.version;
+  const m = /^1\.(0|[1-9][0-9]*)\./.exec(typeof v === 'string' ? v : '');
+  return m ? Number(m[1]) : 0;
+}
+
+const POCOS = ['borehole', 'monitoring_well', 'vapor_well', 'piezometer', 'supply_well'];
 
 /** Tolerância, em metros, entre native_xy e a geometry. */
 export const TOLERANCIA_XY_M = 1.0;
@@ -25,6 +50,13 @@ const erro = (partes, mensagem) => ({caminho: caminhoDe(partes), mensagem});
 const aviso = (partes, mensagem) => ({caminho: caminhoDe(partes), mensagem, nivel: 'aviso'});
 const chaveOrigem = (o) => (ehObjeto(o) && typeof o.app === 'string' && typeof o.id === 'string' ? `${o.app}/${o.id}` : null);
 const fmt = (v) => (ehNumero(v) ? String(Math.round(v * 1000) / 1000) : String(v));
+/** Regra que a 1.1 endureceu: erro num arquivo 1.1 ou mais; aviso num arquivo 1.0 (P7, sem quebrar o que já foi gravado). */
+const endurecida = (doc) => (versaoMenor(doc) >= 1 ? erro : aviso);
+/** O mesmo instante, em qualquer fuso (1.1): "09:10-03:00" e "12:10Z" são a mesma hora. */
+const instante = (t) => {
+  const ms = typeof t === 'string' ? Date.parse(t) : NaN;
+  return Number.isFinite(ms) ? String(ms) : null;
+};
 
 const features = (doc) => lista(doc?.features).map((f, i) => ({f, i, p: ehObjeto(f?.properties) ? f.properties : null}));
 
@@ -57,16 +89,47 @@ export function conferirOrigensUnicas(doc) {
     }),
     'leitura (poço + campanha + data e hora)',
   );
+  // 1.1: a mesma leitura escrita em outro fuso (mesmo instante) também é repetição.
+  const porInstante = new Map();
+  lista(doc?.water_levels).forEach((l, i) => {
+    const poco = chaveOrigem(l?.point);
+    const camp = chaveOrigem(l?.campaign?.origin);
+    const t = instante(l?.measured_at);
+    if (!poco || !camp || t === null) return;
+    const chave = `${poco} + ${camp} + ${t}`;
+    const antes = porInstante.get(chave);
+    if (antes && antes.texto !== l.measured_at) {
+      erros.push(endurecida(doc)(['water_levels', i], `leitura repetida: mesmo poço, campanha e instante de ${caminhoDe(antes.partes)} (${antes.texto} e ${l.measured_at} são a mesma hora em fusos diferentes)`));
+    } else if (!antes) porInstante.set(chave, {texto: l.measured_at, partes: ['water_levels', i]});
+  });
   repetidos(
-    lista(doc?.potentiometric_surfaces).map((s, i) => ({chave: chaveOrigem(s?.campaign?.origin), partes: ['potentiometric_surfaces', i, 'campaign']})),
+    lista(doc?.potentiometric_surfaces).map((s, i) => {
+      const camp = chaveOrigem(s?.campaign?.origin);
+      const unidade = typeof s?.aquifer_unit === 'string' ? ` / ${s.aquifer_unit}` : '';
+      return {chave: camp ? `${camp}${unidade}` : null, partes: ['potentiometric_surfaces', i, 'campaign']};
+    }),
     'mapa potenciométrico da campanha',
   );
   repetidos(
     lista(doc?.geophysics).map((g, i) => {
       const alvo = g?.kind === 'ert_2d' ? chaveOrigem(g?.line) : chaveOrigem(g?.point);
-      return {chave: alvo && typeof g.kind === 'string' ? `${g.kind} de ${alvo}` : null, partes: ['geophysics', i]};
+      const data = g?.kind === 'ert_2d' && typeof g.measured_at === 'string' ? ` em ${g.measured_at}` : '';
+      return {chave: alvo && typeof g.kind === 'string' ? `${g.kind} de ${alvo}${data}` : null, partes: ['geophysics', i]};
     }),
     'geofísica',
+  );
+  // Blocos da 1.1.
+  for (const [bloco, rotulo] of [['samples', 'amostra'], ['hydraulic_tests', 'ensaio'], ['obligations', 'prazo'], ['terrain_profiles', 'perfil do terreno']]) {
+    repetidos(lista(doc?.[bloco]).map((x, i) => ({chave: chaveOrigem(x?.origin), partes: [bloco, i, 'origin']})), `${rotulo} (origin)`);
+  }
+  repetidos(
+    lista(doc?.results).map((r, i) => {
+      const amostra = chaveOrigem(r?.sample);
+      const par = ehObjeto(r?.parameter) ? (r.parameter.cas || r.parameter.name) : null;
+      if (!amostra || typeof par !== 'string' || typeof r.source !== 'string') return {chave: null, partes: ['results', i]};
+      return {chave: `${amostra} + ${par} + ${r.fraction ?? ''} + ${r.expressed_as ?? ''} + ${r.source}`, partes: ['results', i]};
+    }),
+    'resultado (amostra + parâmetro + fração + expressão + origem)',
   );
   return erros;
 }
@@ -200,10 +263,16 @@ export function conferirCoordenadas(doc) {
 
 // ---------------------------------------------------------------- 5. native_xy bate com a geometry
 
-/** Fuso e hemisfério de um EPSG de SIRGAS 2000 / UTM (31978 a 31985 no sul, 31972 a 31976 no norte), ou null. */
+/**
+ * Fuso e hemisfério de um EPSG de SIRGAS 2000 / UTM, ou null: 31965 a 31976 no norte (fusos 11N a 22N) e 31977 a
+ * 31985 no sul (17S a 25S). Os fusos do Brasil (31972 a 31976 e 31978 a 31985) são conferidos desde a 1.0;
+ * os outros (31965 a 31971 e 31977), a partir da 1.1 (marcados com desde11).
+ */
 export function fusoDoEpsg(epsg) {
   if (epsg >= 31978 && epsg <= 31985) return {fuso: epsg - 31978 + 18, hemisferio: 'S'};
   if (epsg >= 31972 && epsg <= 31976) return {fuso: epsg - 31972 + 18, hemisferio: 'N'};
+  if (epsg === 31977) return {fuso: 17, hemisferio: 'S', desde11: true};
+  if (epsg >= 31965 && epsg <= 31971) return {fuso: epsg - 31965 + 11, hemisferio: 'N', desde11: true};
   return null;
 }
 
@@ -238,8 +307,15 @@ export function conferirNativoXy(doc) {
     // A coordenada fora do Brasil (só aviso) é conferida: se native_xy não bate com ela, isso é erro.
     if (!coordenadaValida(pos)) continue;
     const d = distanciaNativa(nativo, pos);
-    if (d !== null && d > TOLERANCIA_XY_M) {
-      erros.push(erro(['features', i, 'properties', 'native_xy'], `native_xy (EPSG ${nativo.epsg}) fica a ${(Math.round(d * 100) / 100).toFixed(2)} m da geometry; a tolerância é ${TOLERANCIA_XY_M} m. Confira o fuso, o EPSG e a conversão`));
+    const partes = ['features', i, 'properties', 'native_xy'];
+    if (d === null) {
+      // 1.1: EPSG fora do que o validador sabe conferir vira aviso (no 1.0 continua em silêncio).
+      if (versaoMenor(doc) >= 1) erros.push(aviso(partes, `EPSG ${nativo.epsg} não conferido: o validador só confere SIRGAS 2000 / UTM (31965 a 31985) e as geográficas 4674 e 4326`));
+      continue;
+    }
+    if (d > TOLERANCIA_XY_M) {
+      const quem = fusoDoEpsg(nativo.epsg)?.desde11 ? endurecida(doc) : erro;
+      erros.push(quem(partes, `native_xy (EPSG ${nativo.epsg}) fica a ${(Math.round(d * 100) / 100).toFixed(2)} m da geometry; a tolerância é ${TOLERANCIA_XY_M} m. Confira o fuso, o EPSG e a conversão`));
     }
   }
   return erros;
@@ -255,23 +331,32 @@ export function conferirReferencias(doc) {
     const k = chaveOrigem(p?.origin);
     if (k) tipos.set(k, p.kind);
   }
-  const conferir = (origem, partes, aceitos, rotulo) => {
+  // P11 (1.1): toda referência aponta para o tipo certo. O tipo errado nas leituras e nos mapas, que o 1.0 não
+  // conferia, é aviso num arquivo 1.0 e erro num 1.1; nos blocos novos é sempre erro.
+  const conferir = (origem, partes, aceitos, rotulo, nivelTipo = erro) => {
     const k = chaveOrigem(origem);
     if (!k) return;
     if (!tipos.has(k)) erros.push(erro(partes, `${rotulo} aponta para ${k}, que não está em features`));
     else if (aceitos && !aceitos.includes(tipos.get(k))) {
-      erros.push(erro(partes, `${rotulo} aponta para ${k}, que é do tipo "${tipos.get(k)}"; esperado ${aceitos.join(' ou ')}`));
+      erros.push(nivelTipo(partes, `${rotulo} aponta para ${k}, que é do tipo "${tipos.get(k)}"; esperado ${aceitos.join(' ou ')}`));
     }
   };
-  lista(doc?.water_levels).forEach((l, i) => conferir(l?.point, ['water_levels', i, 'point'], null, 'a leitura de N.A.'));
+  const nivelAntigo = endurecida(doc);
+  lista(doc?.water_levels).forEach((l, i) => conferir(l?.point, ['water_levels', i, 'point'], POCOS, 'a leitura de N.A.', nivelAntigo));
   lista(doc?.potentiometric_surfaces).forEach((s, i) => {
     for (const campo of ['wells_used', 'wells_excluded']) {
-      lista(s?.[campo]).forEach((o, k) => conferir(o, ['potentiometric_surfaces', i, campo, k], null, `o poço de ${campo}`));
+      lista(s?.[campo]).forEach((o, k) => conferir(o, ['potentiometric_surfaces', i, campo, k], POCOS, `o poço de ${campo}`, nivelAntigo));
     }
   });
   lista(doc?.geophysics).forEach((g, i) => {
     if (g?.kind === 'sev_1d') conferir(g.point, ['geophysics', i, 'point'], ['sev'], 'a SEV');
     if (g?.kind === 'ert_2d') conferir(g.line, ['geophysics', i, 'line'], ['ert_line'], 'o caminhamento');
+  });
+  lista(doc?.samples).forEach((a, i) => conferir(a?.point, ['samples', i, 'point'], [...POCOS, 'sample_point'], 'a amostra'));
+  lista(doc?.hydraulic_tests).forEach((t, i) => conferir(t?.point, ['hydraulic_tests', i, 'point'], POCOS, 'o ensaio hidráulico'));
+  lista(doc?.obligations).forEach((o, i) => lista(o?.points).forEach((pt, k) => conferir(pt, ['obligations', i, 'points', k], null, 'o prazo')));
+  lista(doc?.terrain_profiles).forEach((t, i) => {
+    if (t?.line) conferir(t.line, ['terrain_profiles', i, 'line'], ['ert_line'], 'o perfil do terreno');
   });
   return erros;
 }
@@ -299,6 +384,11 @@ export function conferirMalhaErt(doc) {
     if (Array.isArray(cotas) && cotas.length > 0 && cotas.length !== xs.length) {
       erros.push(erro([...base, 'surface_elevation'], `surface_elevation tem ${cotas.length} valores; esperado ${xs.length} (um por borda x)`));
     }
+    const carga = g.model.chargeability;
+    if (Array.isArray(carga)) {
+      const mesmaMalha = carga.length === rho.length && carga.every((linha, k) => Array.isArray(linha) && Array.isArray(rho[k]) && linha.length === rho[k].length);
+      if (!mesmaMalha) erros.push(erro([...base, 'chargeability'], 'chargeability deveria ter a mesma malha de rho (mesmo número de linhas e de células)'));
+    }
   });
   return erros;
 }
@@ -321,6 +411,112 @@ export function conferirConteudo(doc) {
   return erros;
 }
 
+// ---------------------------------------------------------------- 1.1: P8 em profundidade, P10 e os blocos novos
+
+/** Percorre os objetos de um valor e chama visitar(objeto, partes) em cada um. */
+function cadaObjeto(raiz, partesRaiz, visitar) {
+  const pilha = [{v: raiz, partes: partesRaiz}];
+  let passos = 0;
+  while (pilha.length > 0 && passos++ < 200000) {
+    const {v, partes} = pilha.pop();
+    if (Array.isArray(v)) {
+      for (let k = v.length - 1; k >= 0; k--) if (v[k] !== null && typeof v[k] === 'object') pilha.push({v: v[k], partes: [...partes, k]});
+    } else if (ehObjeto(v)) {
+      visitar(v, partes);
+      for (const [k, x] of Object.entries(v).reverse()) if (x !== null && typeof x === 'object') pilha.push({v: x, partes: [...partes, k]});
+    }
+  }
+}
+
+/**
+ * P8 em qualquer nível (1.1): campo proibido dentro de construction, lithology, geophysics, samples etc. também é
+ * recusado. Erro num arquivo 1.1; aviso num 1.0 (lá o schema só confere o cabeçalho, as propriedades e as leituras).
+ */
+export function conferirCampoProibidoEmProfundidade(doc) {
+  const erros = [];
+  const nivel = endurecida(doc);
+  cadaObjeto(doc, [], (obj, partes) => {
+    for (const k of Object.keys(obj)) if (CAMPOS_PROIBIDOS.includes(k) && erros.length < 50) erros.push(nivel(partes, mensagemCampoProibido(k)));
+  });
+  return erros;
+}
+
+/** P10 (1.1): amostras, resultados e ensaios levam medição; nenhum campo de julgamento ("excede", "conforme", limite…). */
+export function conferirJulgamento(doc) {
+  const erros = [];
+  for (const bloco of ['samples', 'results', 'hydraulic_tests']) {
+    lista(doc?.[bloco]).forEach((item, i) => {
+      cadaObjeto(item, [bloco, i], (obj, partes) => {
+        for (const k of Object.keys(obj)) {
+          if (CAMPOS_DE_JULGAMENTO.includes(k.toLowerCase())) {
+            erros.push(erro(partes, `o campo "${k}" não pode ir no arquivo: ele leva a medição, nunca a comparação com norma ou o julgamento (P10). Cada produto compara com a sua base`));
+          }
+        }
+      });
+    });
+  }
+  return erros;
+}
+
+/** Amostras: trecho de profundidade e amostra original no arquivo. Resultados: amostra no arquivo e valor coerente. */
+export function conferirAmostrasEResultados(doc) {
+  const erros = [];
+  const amostras = new Set(lista(doc?.samples).map((a) => chaveOrigem(a?.origin)).filter(Boolean));
+  lista(doc?.samples).forEach((a, i) => {
+    erros.push(...conferirTrecho(a?.depth, ['samples', i, 'depth'], 'profundidade da amostra', null));
+    const pai = chaveOrigem(a?.parent_sample);
+    if (pai && !amostras.has(pai)) erros.push(erro(['samples', i, 'parent_sample'], `a amostra original ${pai} não está em samples`));
+  });
+  lista(doc?.results).forEach((r, i) => {
+    const amostra = chaveOrigem(r?.sample);
+    if (amostra && !amostras.has(amostra)) erros.push(erro(['results', i, 'sample'], `o resultado aponta para a amostra ${amostra}, que não está em samples`));
+    if ((r?.qualifier === '=' || r?.qualifier === '>') && !ehNumero(r?.value)) {
+      erros.push(erro(['results', i, 'value'], `com qualifier "${r.qualifier}" o valor deveria ser um número`));
+    }
+    if (ehNumero(r?.ld) && ehNumero(r?.lq) && r.ld > r.lq) {
+      erros.push(aviso(['results', i], `o LD (${fmt(r.ld)}) é maior que o LQ (${fmt(r.lq)}); confira`));
+    }
+  });
+  return erros;
+}
+
+/** Ensaios hidráulicos: pelo menos um de K, T ou vazão específica; trecho ensaiado com topo menor que a base. */
+export function conferirEnsaios(doc) {
+  const erros = [];
+  lista(doc?.hydraulic_tests).forEach((t, i) => {
+    if (!ehObjeto(t)) return;
+    if (!ehNumero(t.hydraulic_conductivity_m_s) && !ehNumero(t.transmissivity_m2_d) && !ehNumero(t.specific_capacity_m3_h_m)) {
+      erros.push(erro(['hydraulic_tests', i], 'o ensaio precisa de pelo menos um resultado: hydraulic_conductivity_m_s, transmissivity_m2_d ou specific_capacity_m3_h_m'));
+    }
+    erros.push(...conferirTrecho(t.interval, ['hydraulic_tests', i, 'interval'], 'trecho ensaiado', null));
+  });
+  return erros;
+}
+
+/** Perfis do terreno: distâncias crescentes a partir do início. */
+export function conferirPerfisDeTerreno(doc) {
+  const erros = [];
+  lista(doc?.terrain_profiles).forEach((t, i) => {
+    const pts = lista(t?.points);
+    for (let k = 1; k < pts.length; k++) {
+      if (ehNumero(pts[k]?.distance_m) && ehNumero(pts[k - 1]?.distance_m) && !(pts[k].distance_m > pts[k - 1].distance_m)) {
+        erros.push(erro(['terrain_profiles', i, 'points', k], `distance_m (${fmt(pts[k].distance_m)} m) deveria ser maior que a do ponto anterior (${fmt(pts[k - 1].distance_m)} m)`));
+        break;
+      }
+    }
+  });
+  return erros;
+}
+
+/** O endereço do schema ainda com o marcador da organização: aviso (o schema público é estrato-perfis.github.io). */
+export function conferirEnderecoDoSchema(doc) {
+  const s = doc?.geo_exchange?.schema;
+  if (typeof s === 'string' && s.includes('ORGANIZACAO')) {
+    return [aviso(['geo_exchange', 'schema'], `o endereço do schema ainda tem o marcador ORGANIZACAO; o público é https://estrato-perfis.github.io/geo-exchange/schema/1.${versaoMenor(doc)}.json`)];
+  }
+  return [];
+}
+
 export const CONFERENCIAS = [
   conferirOrigensUnicas,
   conferirProfundidades,
@@ -329,4 +525,10 @@ export const CONFERENCIAS = [
   conferirReferencias,
   conferirMalhaErt,
   conferirConteudo,
+  conferirCampoProibidoEmProfundidade,
+  conferirJulgamento,
+  conferirAmostrasEResultados,
+  conferirEnsaios,
+  conferirPerfisDeTerreno,
+  conferirEnderecoDoSchema,
 ];

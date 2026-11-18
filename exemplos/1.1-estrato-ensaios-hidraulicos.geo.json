@@ -1,0 +1,226 @@
+{
+  "type": "FeatureCollection",
+  "geo_exchange": {
+    "schema": "https://estrato-perfis.github.io/geo-exchange/schema/1.1.json",
+    "version": "1.1.0",
+    "source": {
+      "app": "estrato-perfis",
+      "app_version": "2026-11-16",
+      "exported_at": "2026-11-16T11:00:00-03:00",
+      "project": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "Projeto demonstrativo",
+        "client": "Cliente exemplo"
+      }
+    },
+    "vertical_reference": "local"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "estrato-perfis:00000000-0000-4000-8000-0000000000a1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5499613,
+          -27.6000007
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a1"
+        },
+        "code": "PM-01",
+        "kind": "monitoring_well",
+        "native_xy": {
+          "x": 741820,
+          "y": 6944710,
+          "epsg": 31982
+        },
+        "z_ground_m": 6,
+        "z_arbitrary": false,
+        "date": "2026-09-25",
+        "total_depth_m": 4,
+        "construction": {
+          "bore_diameter_mm": 150,
+          "casing_diameter_mm": 50,
+          "screen": {
+            "top_m": 1.5,
+            "bottom_m": 4
+          },
+          "filter_pack": {
+            "top_m": 1.2,
+            "bottom_m": 4
+          },
+          "bentonite": {
+            "top_m": 0.9,
+            "bottom_m": 1.2
+          },
+          "surface_seal_bottom_m": 0.2,
+          "drilling_method": "Trado manual"
+        },
+        "lithology": [
+          {
+            "top_m": 0,
+            "bottom_m": 1.2,
+            "material": "Aterro",
+            "description": "Aterro argiloso marrom, com fragmentos de tijolo.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 1.2,
+            "bottom_m": 2.6,
+            "material": "Areia argilosa",
+            "description": "Areia fina argilosa, cinza, úmida.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 2.6,
+            "bottom_m": 4,
+            "material": "Areia",
+            "description": "Areia fina a média, esbranquiçada, bem selecionada, saturada.",
+            "basis": "observed"
+          }
+        ],
+        "drilling_water_level": {
+          "depth_m": 2.1,
+          "kind": "final"
+        },
+        "aquifer_unit": "Aquífero livre (sedimentos costeiros)"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "estrato-perfis:00000000-0000-4000-8000-0000000000e1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5480759,
+          -27.598253
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000e1"
+        },
+        "code": "PT-01",
+        "kind": "supply_well",
+        "native_xy": {
+          "x": 742010,
+          "y": 6944900,
+          "epsg": 31982
+        },
+        "z_ground_m": 7.4,
+        "z_arbitrary": false,
+        "date": "2026-08-12",
+        "aquifer_unit": "Aquífero fraturado (embasamento)",
+        "total_depth_m": 80,
+        "construction": {
+          "bore_diameter_mm": 254,
+          "casing_diameter_mm": 152,
+          "screen": {
+            "top_m": 42,
+            "bottom_m": 78
+          },
+          "filter_pack": {
+            "top_m": 38,
+            "bottom_m": 80
+          },
+          "bentonite": null,
+          "surface_seal_bottom_m": 20,
+          "drilling_method": "Rotopneumático"
+        }
+      }
+    }
+  ],
+  "hydraulic_tests": [
+    {
+      "origin": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000f1"
+      },
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "tested_at": "2026-09-26",
+      "kind": "slug_bouwer_rice",
+      "interval": {
+        "top_m": 1.5,
+        "bottom_m": 4
+      },
+      "hydraulic_conductivity_m_s": 0.000032,
+      "engine": {
+        "name": "hidraulica-subterranea",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "origin": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000f2"
+      },
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000e1"
+      },
+      "tested_at": "2026-08-20",
+      "kind": "pumping_cooper_jacob",
+      "interval": {
+        "top_m": 42,
+        "bottom_m": 78
+      },
+      "transmissivity_m2_d": 18.5,
+      "storativity": 0.0004,
+      "engine": {
+        "name": "hidraulica-subterranea",
+        "version": "0.1.0"
+      },
+      "notes": "Bombeamento de 24 h com recuperação."
+    },
+    {
+      "origin": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000f3"
+      },
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000e1"
+      },
+      "tested_at": "2026-08-19",
+      "kind": "step_drawdown",
+      "specific_capacity_m3_h_m": 0.85,
+      "engine": {
+        "name": "hidraulica-subterranea",
+        "version": "0.1.0"
+      }
+    }
+  ],
+  "obligations": [
+    {
+      "origin": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000g1"
+      },
+      "title": "Campanha trimestral de nível d'água",
+      "kind": "water_level_campaign",
+      "authority": "Órgão exemplo",
+      "reference": "Condicionante informada pelo usuário",
+      "due_date": "2027-02-10",
+      "recurrence": {
+        "every": 3,
+        "unit": "month"
+      },
+      "points": [
+        {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a1"
+        }
+      ],
+      "status": "open",
+      "done_at": null
+    }
+  ]
+}

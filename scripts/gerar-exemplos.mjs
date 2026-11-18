@@ -455,6 +455,187 @@ function exemploAvisoForaDoBrasil() {
   };
 }
 
+// ================================================================ Versão 1.1
+// Os exemplos da 1.1 usam os blocos novos: samples e results (Phreatica), hydraulic_tests (Estrato), obligations,
+// terrain_profiles, ert_2d com data e ponto planejado. Os dados continuam FICTÍCIOS.
+
+const SCHEMA_1_1 = 'https://estrato-perfis.github.io/geo-exchange/schema/1.1.json';
+const phreatica = (sufixo) => ({app: 'phreatica', id: uuid(sufixo)});
+const PROJETO_PHREATICA = {id: uuid('101'), name: 'Área demonstrativa', client: 'Cliente exemplo'};
+
+function cabecalho11(app, appVersion, exportadoEm, projeto) {
+  return {...cabecalho(app, appVersion, exportadoEm, projeto), schema: SCHEMA_1_1, version: '1.1.0'};
+}
+
+/** Ponto criado na Phreatica (ponto de amostra ou ponto planejado), também guardado em UTM 22S. */
+function pontoPhreatica({sufixo, code, kind, e, n, z, date = null, extra = {}}) {
+  const origin = phreatica(sufixo);
+  return {
+    type: 'Feature',
+    id: `${origin.app}:${origin.id}`,
+    geometry: {type: 'Point', coordinates: lonLat(e, n)},
+    properties: {origin, code, kind, native_xy: {x: e, y: n, epsg: EPSG}, z_ground_m: z, z_arbitrary: false, date, ...extra},
+  };
+}
+
+const CAMPANHA_QUIMICA = {origin: phreatica('d1'), name: '2026, 2º semestre'};
+const AMOSTRA_PM01 = phreatica('c1');
+const DUPLICATA_PM01 = phreatica('c2');
+const BRANCO_VIAGEM = phreatica('c3');
+const AMOSTRA_RIO = phreatica('c4');
+
+function resultado(amostra, nome, cas, value, qualifier, unit, extra = {}) {
+  return {sample: amostra, parameter: cas ? {name: nome, cas} : {name: nome}, value, qualifier, unit, ...extra};
+}
+
+/** A Phreatica grava as amostras e os resultados de uma campanha, com o N.A. medido antes da coleta. */
+function exemploAmostrasEResultados() {
+  const pontoRio = pontoPhreatica({sufixo: 'b1', code: 'AS-01', kind: 'sample_point', e: 741990.0, n: 6944610.0, z: 4.2, date: '2026-11-10'});
+  const lab = {lab: 'Laboratório exemplo', lab_report: '0000/2026'};
+  const zRef = arred(PM01.z + ALTURA_BOCA, 3);
+  return {
+    type: 'FeatureCollection',
+    geo_exchange: cabecalho11('phreatica', '2026-11-16', '2026-11-16T10:00:00-03:00', PROJETO_PHREATICA),
+    // O poço veio do Estrato: cópia somente leitura na Phreatica (P5).
+    features: [poco01, pontoRio],
+    water_levels: [
+      {
+        point: estrato(PM01.sufixo),
+        campaign: CAMPANHA_QUIMICA,
+        measured_at: '2026-11-10T09:05:00-03:00',
+        reference: 'top_of_casing',
+        z_reference_m: zRef,
+        depth_to_water_m: 2.18,
+        head_m: arred(zRef - 2.18, 3),
+        reading_kind: 'sampling',
+        status: 'measured',
+      },
+    ],
+    samples: [
+      {origin: AMOSTRA_PM01, point: estrato(PM01.sufixo), campaign: CAMPANHA_QUIMICA, code: 'PM-01-1126', sampled_at: '2026-11-10T09:40:00-03:00', matrix: 'groundwater', sample_type: 'normal', method: 'low_flow', ...lab},
+      {origin: DUPLICATA_PM01, point: estrato(PM01.sufixo), campaign: CAMPANHA_QUIMICA, code: 'DUP-01-1126', sampled_at: '2026-11-10T09:45:00-03:00', matrix: 'groundwater', sample_type: 'field_duplicate', parent_sample: AMOSTRA_PM01, method: 'low_flow', ...lab},
+      {origin: BRANCO_VIAGEM, point: estrato(PM01.sufixo), campaign: CAMPANHA_QUIMICA, code: 'BV-1126', sampled_at: '2026-11-10', matrix: 'groundwater', sample_type: 'trip_blank', ...lab},
+      {origin: AMOSTRA_RIO, point: pontoRio.properties.origin, campaign: CAMPANHA_QUIMICA, code: 'AS-01-1126', sampled_at: '2026-11-10T11:10:00-03:00', matrix: 'surface_water', sample_type: 'normal', method: 'grab', ...lab},
+    ],
+    results: [
+      resultado(AMOSTRA_PM01, 'Benzeno', '71-43-2', 12.4, '=', 'ug/L', {lq: 1.0, ld: 0.3, fraction: 'total', source: 'lab', method: 'USEPA 8260D', analyzed_at: '2026-11-14', lineage: 'Laudo.xlsx!F12'}),
+      resultado(AMOSTRA_PM01, 'Tolueno', '108-88-3', 1.0, '<', 'ug/L', {lq: 1.0, fraction: 'total', source: 'lab', method: 'USEPA 8260D', lineage: 'Laudo.xlsx!F13'}),
+      resultado(AMOSTRA_PM01, 'Nitrato (como N)', '14797-55-8', 2.3, '=', 'mg/L', {lq: 0.1, fraction: 'dissolved', expressed_as: 'N', source: 'lab', lineage: 'Laudo.xlsx!F20'}),
+      resultado(AMOSTRA_PM01, 'Condutividade elétrica', null, 412, '=', 'uS/cm', {source: 'field'}),
+      resultado(AMOSTRA_PM01, 'pH', null, 6.4, '=', 'pH', {source: 'field'}),
+      resultado(DUPLICATA_PM01, 'Benzeno', '71-43-2', 11.8, '=', 'ug/L', {lq: 1.0, fraction: 'total', source: 'lab', method: 'USEPA 8260D'}),
+      resultado(BRANCO_VIAGEM, 'Benzeno', '71-43-2', 1.0, '<', 'ug/L', {lq: 1.0, fraction: 'total', source: 'lab', method: 'USEPA 8260D'}),
+      resultado(AMOSTRA_RIO, 'Cloreto', '16887-00-6', 18.0, '=', 'mg/L', {lq: 0.5, fraction: 'dissolved', source: 'lab'}),
+    ],
+  };
+}
+
+const PT01 = {sufixo: 'e1', code: 'PT-01', e: 742010.0, n: 6944900.0, z: 7.4};
+
+/** O Estrato grava os ensaios hidráulicos (K, T, S) e o prazo da próxima campanha de N.A. */
+function exemploEnsaiosHidraulicos() {
+  const poco = structuredClone(poco01);
+  poco.properties.aquifer_unit = 'Aquífero livre (sedimentos costeiros)';
+  const tubular = pontoEstrato({
+    ...PT01,
+    kind: 'supply_well',
+    date: '2026-08-12',
+    extra: {
+      aquifer_unit: 'Aquífero fraturado (embasamento)',
+      total_depth_m: 80.0,
+      construction: {
+        bore_diameter_mm: 254,
+        casing_diameter_mm: 152,
+        screen: {top_m: 42.0, bottom_m: 78.0},
+        filter_pack: {top_m: 38.0, bottom_m: 80.0},
+        bentonite: null,
+        surface_seal_bottom_m: 20.0,
+        drilling_method: 'Rotopneumático',
+      },
+    },
+  });
+  const motor = {name: 'hidraulica-subterranea', version: '0.1.0'};
+  return {
+    type: 'FeatureCollection',
+    geo_exchange: cabecalho11('estrato-perfis', '2026-11-16', '2026-11-16T11:00:00-03:00', PROJETO_ESTRATO),
+    features: [poco, tubular],
+    hydraulic_tests: [
+      {origin: estrato('f1'), point: estrato(PM01.sufixo), tested_at: '2026-09-26', kind: 'slug_bouwer_rice', interval: {top_m: 1.5, bottom_m: 4.0}, hydraulic_conductivity_m_s: 3.2e-5, engine: motor},
+      {origin: estrato('f2'), point: estrato(PT01.sufixo), tested_at: '2026-08-20', kind: 'pumping_cooper_jacob', interval: {top_m: 42.0, bottom_m: 78.0}, transmissivity_m2_d: 18.5, storativity: 0.0004, engine: motor, notes: 'Bombeamento de 24 h com recuperação.'},
+      {origin: estrato('f3'), point: estrato(PT01.sufixo), tested_at: '2026-08-19', kind: 'step_drawdown', specific_capacity_m3_h_m: 0.85, engine: motor},
+    ],
+    obligations: [
+      {origin: estrato('g1'), title: 'Campanha trimestral de nível d\'água', kind: 'water_level_campaign', authority: 'Órgão exemplo', reference: 'Condicionante informada pelo usuário', due_date: '2027-02-10', recurrence: {every: 3, unit: 'month'}, points: [estrato(PM01.sufixo)], status: 'open', done_at: null},
+    ],
+  };
+}
+
+/** O Rhoa grava a mesma linha de caminhamento em duas datas e o perfil do terreno ao longo dela. */
+function exemploCaminhamentoNoTempo() {
+  const base = exemploRhoa();
+  const linha = base.features[1];
+  const ert = base.geophysics[1];
+  const depois = structuredClone(ert);
+  depois.measured_at = '2026-10-03';
+  depois.campaign = {origin: {app: 'rhoa-geo', id: 'cmp-00000000-0000-4000-8000-0000000000b4'}, name: 'Levantamento 2'};
+  // Na segunda data, a zona condutiva rasa cresceu (fictício). A razão entre as datas não vai no arquivo (P10).
+  depois.model.rho = depois.model.rho.map((linhaRho, iz) => linhaRho.map((v, ix) => (iz === 2 && ix >= 1 && ix <= 3 ? arred(v * 0.7, 1) : v)));
+  depois.model.chargeability = depois.model.rho.map((linhaRho) => linhaRho.map((v) => arred(Math.min(40, 600 / v), 2)));
+  const antes = {...structuredClone(ert), measured_at: '2026-04-03', campaign: {origin: {app: 'rhoa-geo', id: 'cmp-00000000-0000-4000-8000-0000000000b3'}, name: 'Levantamento 1'}};
+  const [inicio, fim] = linha.geometry.coordinates;
+  return {
+    type: 'FeatureCollection',
+    geo_exchange: cabecalho11('rhoa-geo', '2026-11-16', '2026-11-16T12:00:00-03:00', base.geo_exchange.source.project),
+    features: [linha],
+    geophysics: [antes, depois],
+    terrain_profiles: [
+      {
+        origin: {app: 'rhoa-geo', id: 'ter-00000000-0000-4000-8000-0000000000b5'},
+        line: linha.properties.origin,
+        start: inicio,
+        end: fim,
+        points: ert.model.x_edges.map((x, k) => ({distance_m: x, z_m: ert.model.surface_elevation[k]})),
+        z_origin: 'gnss_rtk',
+      },
+    ],
+  };
+}
+
+/** Pontos planejados (o simulador de escopo) e a agenda de prazos da área, gravados pela Phreatica. */
+function exemploAgendaEPontosPlanejados() {
+  const planejado = (sufixo, code, e, n, z) => pontoPhreatica({sufixo, code, kind: 'monitoring_well', e, n, z, extra: {planned: true, total_depth_m: null}});
+  const pm06 = planejado('h6', 'PM-06 (planejado)', 741700.0, 6944650.0, 5.9);
+  const pm07 = planejado('h7', 'PM-07 (planejado)', 741980.0, 6944800.0, 6.7);
+  return {
+    type: 'FeatureCollection',
+    geo_exchange: cabecalho11('phreatica', '2026-11-16', '2026-11-16T13:00:00-03:00', PROJETO_PHREATICA),
+    features: [poco01, pm06, pm07],
+    obligations: [
+      {origin: phreatica('k1'), title: 'Campanha semestral de água subterrânea', kind: 'chemistry_campaign', authority: 'Órgão exemplo', reference: 'LO 000/2026, condicionante 7 (informada pelo usuário)', due_date: '2027-05-10', recurrence: {every: 6, unit: 'month'}, points: [estrato(PM01.sufixo), pm06.properties.origin, pm07.properties.origin], status: 'open', done_at: null},
+      {origin: phreatica('k2'), title: 'Entrega do relatório de monitoramento', kind: 'report_submission', authority: 'Órgão exemplo', due_date: '2026-12-15', recurrence: {every: 1, unit: 'year'}, status: 'open'},
+      {origin: phreatica('k3'), title: 'Relatório da investigação confirmatória', kind: 'report_submission', due_date: '2026-10-30', recurrence: null, status: 'done', done_at: '2026-10-28'},
+      {origin: phreatica('k4'), title: 'Renovação da licença de operação', kind: 'license_renewal', authority: 'Órgão exemplo', reference: 'LO 000/2026', due_date: '2030-03-01', recurrence: {every: 4, unit: 'year'}, status: 'open'},
+    ],
+  };
+}
+
+/** Cada erro abaixo é proposital (regras da 1.1); o teste confere a mensagem de cada um. */
+function exemploInvalido11() {
+  const doc = structuredClone(exemploAmostrasEResultados());
+  doc.features.push(structuredClone(sev01));
+  doc.features[0].properties.construction.foto = 'poco.jpg'; // P8 em profundidade
+  doc.samples[0].sample_type = 'duplicata'; // fora da lista
+  doc.samples[3].point = RHOA_SEV; // P11: amostra numa SEV
+  doc.results[0].exceeds = true; // P10: julgamento no arquivo
+  doc.results[1].sample = phreatica('zz'); // amostra que não está no arquivo
+  doc.results[2].value = null; // qualifier "=" sem número
+  doc.results.push({...structuredClone(doc.results[5])}); // resultado repetido
+  doc.water_levels.push({...structuredClone(doc.water_levels[0]), measured_at: '2026-11-10T12:05:00Z'}); // mesma leitura em UTC
+  doc.hydraulic_tests = [{origin: estrato('f9'), point: estrato(PM01.sufixo), tested_at: '2026-09-26', kind: 'slug_hvorslev'}]; // sem K, T nem vazão específica
+  doc.terrain_profiles = [{origin: phreatica('t1'), line: null, start: [-48.55, -27.6], end: [-48.549, -27.6], points: [{distance_m: 0, z_m: 6}, {distance_m: 50, z_m: 6.2}, {distance_m: 40, z_m: 6.1}]}]; // distância voltando
+  return doc;
+}
+
 export function gerarExemplos() {
   return {
     'estrato-furos-e-pocos.geo.json': exemploFurosEPocos(),
@@ -463,6 +644,12 @@ export function gerarExemplos() {
     'misto-estrato-e-rhoa.geo.json': exemploMisto(),
     'aviso-fora-do-brasil.geo.json': exemploAvisoForaDoBrasil(),
     'invalido-de-proposito.geo.json': exemploInvalido(),
+    // 1.1
+    '1.1-phreatica-amostras-e-resultados.geo.json': exemploAmostrasEResultados(),
+    '1.1-estrato-ensaios-hidraulicos.geo.json': exemploEnsaiosHidraulicos(),
+    '1.1-rhoa-caminhamento-no-tempo.geo.json': exemploCaminhamentoNoTempo(),
+    '1.1-phreatica-agenda-e-pontos-planejados.geo.json': exemploAgendaEPontosPlanejados(),
+    '1.1-invalido-de-proposito.geo.json': exemploInvalido11(),
   };
 }
 

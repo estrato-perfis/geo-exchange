@@ -21,7 +21,12 @@ const PADROES = [
   ['/$defs/linkOficial/', 'link não aceito: só https nos domínios oficiais estratoperfis.com.br, rhoageo.com e phreatica.com (P9)'],
   ['/properties/version/', 'versão não aceita: este validador lê a série 1.x.y; uma versão 2 é outro formato (P7)'],
   ['/properties/schema/', 'endereço do schema inválido: deveria terminar em /schema/1.x.json'],
+  ['/properties/cas/', 'número CAS inválido: use o formato 71-43-2'],
 ];
+
+/** Mensagem do P8 (campo proibido), igual no schema e na conferência em profundidade. */
+export const mensagemCampoProibido = (nome) =>
+  `o campo "${nome}" não pode ir no arquivo: fotos, logo, nome de técnico e registro profissional ficam fora (P8)`;
 
 /** "/features/0/properties/kind" -> "features[0].properties.kind". */
 export function caminhoLegivel(ponteiro) {
@@ -80,7 +85,7 @@ function traduzir(e) {
     case 'propertyNames':
       return {
         caminho: caminhoLegivel(e.instancePath),
-        mensagem: `o campo "${p.propertyName}" não pode ir no arquivo: fotos, logo, nome de técnico e registro profissional ficam fora (P8)`,
+        mensagem: mensagemCampoProibido(p.propertyName),
       };
     default:
       return {mensagem: `não segue o schema (${e.keyword}: ${e.message})`};

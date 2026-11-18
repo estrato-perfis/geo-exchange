@@ -21,8 +21,8 @@ for (const caminho of arquivos) {
   try {
     // O tamanho é conferido antes de ler, para não carregar um arquivo enorme (P9).
     const {size} = statSync(caminho);
-    resultado = size > LIMITES.bytesArquivo
-      ? {erros: [{caminho: '(arquivo)', mensagem: `arquivo com ${(size / 1048576).toFixed(1)} MB; o limite é ${LIMITES.bytesArquivo / 1048576} MB (P9)`}], avisos: []}
+    resultado = size > LIMITES.bytesArquivoComResultados
+      ? {erros: [{caminho: '(arquivo)', mensagem: `arquivo com ${(size / 1048576).toFixed(1)} MB; o limite é ${LIMITES.bytesArquivoComResultados / 1048576} MB com resultados de laboratório e ${LIMITES.bytesArquivo / 1048576} MB sem (P9)`}], avisos: []}
       : validarTextoCompleto(readFileSync(caminho, 'utf8'));
   } catch (e) {
     resultado = {erros: [{caminho: '(arquivo)', mensagem: `não foi possível ler: ${e.message}`}], avisos: []};

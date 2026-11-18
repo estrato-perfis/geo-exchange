@@ -1,0 +1,487 @@
+{
+  "type": "FeatureCollection",
+  "geo_exchange": {
+    "schema": "https://estrato-perfis.github.io/geo-exchange/schema/1.1.json",
+    "version": "1.1.0",
+    "source": {
+      "app": "phreatica",
+      "app_version": "2026-11-16",
+      "exported_at": "2026-11-16T10:00:00-03:00",
+      "project": {
+        "id": "00000000-0000-4000-8000-000000000101",
+        "name": "Área demonstrativa",
+        "client": "Cliente exemplo"
+      }
+    },
+    "vertical_reference": "local"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "estrato-perfis:00000000-0000-4000-8000-0000000000a1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5499613,
+          -27.6000007
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "estrato-perfis",
+          "id": "00000000-0000-4000-8000-0000000000a1"
+        },
+        "code": "PM-01",
+        "kind": "monitoring_well",
+        "native_xy": {
+          "x": 741820,
+          "y": 6944710,
+          "epsg": 31982
+        },
+        "z_ground_m": 6,
+        "z_arbitrary": false,
+        "date": "2026-09-25",
+        "total_depth_m": 4,
+        "construction": {
+          "bore_diameter_mm": 150,
+          "casing_diameter_mm": 50,
+          "screen": {
+            "top_m": 1.5,
+            "bottom_m": 4
+          },
+          "filter_pack": {
+            "top_m": 1.2,
+            "bottom_m": 4
+          },
+          "bentonite": {
+            "top_m": 0.9,
+            "bottom_m": 1.2
+          },
+          "surface_seal_bottom_m": 0.2,
+          "drilling_method": "Trado manual",
+          "foto": "poco.jpg"
+        },
+        "lithology": [
+          {
+            "top_m": 0,
+            "bottom_m": 1.2,
+            "material": "Aterro",
+            "description": "Aterro argiloso marrom, com fragmentos de tijolo.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 1.2,
+            "bottom_m": 2.6,
+            "material": "Areia argilosa",
+            "description": "Areia fina argilosa, cinza, úmida.",
+            "basis": "observed"
+          },
+          {
+            "top_m": 2.6,
+            "bottom_m": 4,
+            "material": "Areia",
+            "description": "Areia fina a média, esbranquiçada, bem selecionada, saturada.",
+            "basis": "observed"
+          }
+        ],
+        "drilling_water_level": {
+          "depth_m": 2.1,
+          "kind": "final"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "phreatica:00000000-0000-4000-8000-0000000000b1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5482202,
+          -27.6008723
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "phreatica",
+          "id": "00000000-0000-4000-8000-0000000000b1"
+        },
+        "code": "AS-01",
+        "kind": "sample_point",
+        "native_xy": {
+          "x": 741990,
+          "y": 6944610,
+          "epsg": 31982
+        },
+        "z_ground_m": 4.2,
+        "z_arbitrary": false,
+        "date": "2026-11-10"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "rhoa-geo:sev-00000000-0000-4000-8000-0000000000b1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -48.5495,
+          -27.5995
+        ]
+      },
+      "properties": {
+        "origin": {
+          "app": "rhoa-geo",
+          "id": "sev-00000000-0000-4000-8000-0000000000b1"
+        },
+        "code": "SEV-01",
+        "kind": "sev",
+        "native_xy": null,
+        "z_ground_m": 6.5,
+        "z_arbitrary": false,
+        "date": "2026-10-02",
+        "array_type": "Schlumberger",
+        "azimuth_deg": 45,
+        "equipment": "Resistivímetro fictício R-100"
+      }
+    }
+  ],
+  "water_levels": [
+    {
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "campaign": {
+        "origin": {
+          "app": "phreatica",
+          "id": "00000000-0000-4000-8000-0000000000d1"
+        },
+        "name": "2026, 2º semestre"
+      },
+      "measured_at": "2026-11-10T09:05:00-03:00",
+      "reference": "top_of_casing",
+      "z_reference_m": 6.45,
+      "depth_to_water_m": 2.18,
+      "head_m": 4.27,
+      "reading_kind": "sampling",
+      "status": "measured"
+    },
+    {
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "campaign": {
+        "origin": {
+          "app": "phreatica",
+          "id": "00000000-0000-4000-8000-0000000000d1"
+        },
+        "name": "2026, 2º semestre"
+      },
+      "measured_at": "2026-11-10T12:05:00Z",
+      "reference": "top_of_casing",
+      "z_reference_m": 6.45,
+      "depth_to_water_m": 2.18,
+      "head_m": 4.27,
+      "reading_kind": "sampling",
+      "status": "measured"
+    }
+  ],
+  "samples": [
+    {
+      "origin": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000c1"
+      },
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "campaign": {
+        "origin": {
+          "app": "phreatica",
+          "id": "00000000-0000-4000-8000-0000000000d1"
+        },
+        "name": "2026, 2º semestre"
+      },
+      "code": "PM-01-1126",
+      "sampled_at": "2026-11-10T09:40:00-03:00",
+      "matrix": "groundwater",
+      "sample_type": "duplicata",
+      "method": "low_flow",
+      "lab": "Laboratório exemplo",
+      "lab_report": "0000/2026"
+    },
+    {
+      "origin": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000c2"
+      },
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "campaign": {
+        "origin": {
+          "app": "phreatica",
+          "id": "00000000-0000-4000-8000-0000000000d1"
+        },
+        "name": "2026, 2º semestre"
+      },
+      "code": "DUP-01-1126",
+      "sampled_at": "2026-11-10T09:45:00-03:00",
+      "matrix": "groundwater",
+      "sample_type": "field_duplicate",
+      "parent_sample": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000c1"
+      },
+      "method": "low_flow",
+      "lab": "Laboratório exemplo",
+      "lab_report": "0000/2026"
+    },
+    {
+      "origin": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000c3"
+      },
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "campaign": {
+        "origin": {
+          "app": "phreatica",
+          "id": "00000000-0000-4000-8000-0000000000d1"
+        },
+        "name": "2026, 2º semestre"
+      },
+      "code": "BV-1126",
+      "sampled_at": "2026-11-10",
+      "matrix": "groundwater",
+      "sample_type": "trip_blank",
+      "lab": "Laboratório exemplo",
+      "lab_report": "0000/2026"
+    },
+    {
+      "origin": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000c4"
+      },
+      "point": {
+        "app": "rhoa-geo",
+        "id": "sev-00000000-0000-4000-8000-0000000000b1"
+      },
+      "campaign": {
+        "origin": {
+          "app": "phreatica",
+          "id": "00000000-0000-4000-8000-0000000000d1"
+        },
+        "name": "2026, 2º semestre"
+      },
+      "code": "AS-01-1126",
+      "sampled_at": "2026-11-10T11:10:00-03:00",
+      "matrix": "surface_water",
+      "sample_type": "normal",
+      "method": "grab",
+      "lab": "Laboratório exemplo",
+      "lab_report": "0000/2026"
+    }
+  ],
+  "results": [
+    {
+      "sample": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000c1"
+      },
+      "parameter": {
+        "name": "Benzeno",
+        "cas": "71-43-2"
+      },
+      "value": 12.4,
+      "qualifier": "=",
+      "unit": "ug/L",
+      "lq": 1,
+      "ld": 0.3,
+      "fraction": "total",
+      "source": "lab",
+      "method": "USEPA 8260D",
+      "analyzed_at": "2026-11-14",
+      "lineage": "Laudo.xlsx!F12",
+      "exceeds": true
+    },
+    {
+      "sample": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000zz"
+      },
+      "parameter": {
+        "name": "Tolueno",
+        "cas": "108-88-3"
+      },
+      "value": 1,
+      "qualifier": "<",
+      "unit": "ug/L",
+      "lq": 1,
+      "fraction": "total",
+      "source": "lab",
+      "method": "USEPA 8260D",
+      "lineage": "Laudo.xlsx!F13"
+    },
+    {
+      "sample": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000c1"
+      },
+      "parameter": {
+        "name": "Nitrato (como N)",
+        "cas": "14797-55-8"
+      },
+      "value": null,
+      "qualifier": "=",
+      "unit": "mg/L",
+      "lq": 0.1,
+      "fraction": "dissolved",
+      "expressed_as": "N",
+      "source": "lab",
+      "lineage": "Laudo.xlsx!F20"
+    },
+    {
+      "sample": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000c1"
+      },
+      "parameter": {
+        "name": "Condutividade elétrica"
+      },
+      "value": 412,
+      "qualifier": "=",
+      "unit": "uS/cm",
+      "source": "field"
+    },
+    {
+      "sample": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000c1"
+      },
+      "parameter": {
+        "name": "pH"
+      },
+      "value": 6.4,
+      "qualifier": "=",
+      "unit": "pH",
+      "source": "field"
+    },
+    {
+      "sample": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000c2"
+      },
+      "parameter": {
+        "name": "Benzeno",
+        "cas": "71-43-2"
+      },
+      "value": 11.8,
+      "qualifier": "=",
+      "unit": "ug/L",
+      "lq": 1,
+      "fraction": "total",
+      "source": "lab",
+      "method": "USEPA 8260D"
+    },
+    {
+      "sample": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000c3"
+      },
+      "parameter": {
+        "name": "Benzeno",
+        "cas": "71-43-2"
+      },
+      "value": 1,
+      "qualifier": "<",
+      "unit": "ug/L",
+      "lq": 1,
+      "fraction": "total",
+      "source": "lab",
+      "method": "USEPA 8260D"
+    },
+    {
+      "sample": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000c4"
+      },
+      "parameter": {
+        "name": "Cloreto",
+        "cas": "16887-00-6"
+      },
+      "value": 18,
+      "qualifier": "=",
+      "unit": "mg/L",
+      "lq": 0.5,
+      "fraction": "dissolved",
+      "source": "lab"
+    },
+    {
+      "sample": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000c2"
+      },
+      "parameter": {
+        "name": "Benzeno",
+        "cas": "71-43-2"
+      },
+      "value": 11.8,
+      "qualifier": "=",
+      "unit": "ug/L",
+      "lq": 1,
+      "fraction": "total",
+      "source": "lab",
+      "method": "USEPA 8260D"
+    }
+  ],
+  "hydraulic_tests": [
+    {
+      "origin": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000f9"
+      },
+      "point": {
+        "app": "estrato-perfis",
+        "id": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "tested_at": "2026-09-26",
+      "kind": "slug_hvorslev"
+    }
+  ],
+  "terrain_profiles": [
+    {
+      "origin": {
+        "app": "phreatica",
+        "id": "00000000-0000-4000-8000-0000000000t1"
+      },
+      "line": null,
+      "start": [
+        -48.55,
+        -27.6
+      ],
+      "end": [
+        -48.549,
+        -27.6
+      ],
+      "points": [
+        {
+          "distance_m": 0,
+          "z_m": 6
+        },
+        {
+          "distance_m": 50,
+          "z_m": 6.2
+        },
+        {
+          "distance_m": 40,
+          "z_m": 6.1
+        }
+      ]
+    }
+  ]
+}
