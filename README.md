@@ -6,6 +6,8 @@ Este repositório tem o **JSON Schema** das versões 1.0 (`schema/1.0.json`) e *
 
 > Todos os exemplos são **fictícios**: nomes, coordenadas, camadas e medidas foram inventados e não representam nenhum local, cliente ou pessoa real. Não servem para projeto.
 
+Para citar: [DOI 10.5281/zenodo.24327375](https://doi.org/10.5281/zenodo.24327375).
+
 ## O que é o formato?
 
 Um `FeatureCollection` GeoJSON com um cabeçalho `geo_exchange` e blocos extras na raiz:
